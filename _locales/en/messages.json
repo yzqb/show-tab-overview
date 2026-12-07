@@ -1,0 +1,183 @@
+{
+  "extName": {
+    "message": "Show Tab Overview"
+  },
+  "extDescription": {
+    "message": "Show tab overview"
+  },
+  "actionTitle": {
+    "message": "Show Tab Overview (Alt+G)"
+  },
+  "commandDescription": {
+    "message": "Show Tab Overview"
+  },
+  "pageTitle": {
+    "message": "Tab Overview"
+  },
+  "searchPlaceholder": {
+    "message": "Search tabs…"
+  },
+  "searchAriaLabel": {
+    "message": "Search tabs"
+  },
+  "clearSearch": {
+    "message": "Clear search"
+  },
+  "countTooltip": {
+    "message": "Tabs open in current window"
+  },
+  "tabCountSingle": {
+    "message": "1 open tab"
+  },
+  "tabCountSinglePinned": {
+    "message": "1 open tab ($PINNED$ pinned)",
+    "placeholders": {
+      "pinned": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabCountPlural": {
+    "message": "$COUNT$ open tabs",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabCountPluralPinned": {
+    "message": "$COUNT$ open tabs ($PINNED$ pinned)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "pinned": {
+        "content": "$2"
+      }
+    }
+  },
+  "tabCountFiltered": {
+    "message": "$SHOWN$/$TOTAL$ matching",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "newTabTitle": {
+    "message": "New Tab (N)"
+  },
+  "newTab": {
+    "message": "New Tab"
+  },
+  "newTabPage": {
+    "message": "New Tab"
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "back": {
+    "message": "Back"
+  },
+  "gridAriaLabel": {
+    "message": "Tab overview"
+  },
+  "themeLabel": {
+    "message": "Appearance"
+  },
+  "themeAuto": {
+    "message": "System"
+  },
+  "themeLight": {
+    "message": "Light"
+  },
+  "themeDark": {
+    "message": "Dark"
+  },
+  "gridColumnsLabel": {
+    "message": "Grid Columns"
+  },
+  "columnsOption": {
+    "message": "$COLS$ Columns",
+    "placeholders": {
+      "cols": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcutLabel": {
+    "message": "Shortcut"
+  },
+  "shortcutNoteBefore": {
+    "message": "Default shortcut is "
+  },
+  "shortcutNoteMid": {
+    "message": ". To change it, open "
+  },
+  "shortcutNoteAfter": {
+    "message": " to manage extension shortcuts."
+  },
+  "copiedAboutAddons": {
+    "message": "Copied about:addons"
+  },
+  "audioPlayingTooltip": {
+    "message": "Playing audio, click to mute"
+  },
+  "audioMutedTooltip": {
+    "message": "Muted, click to unmute"
+  },
+  "muteAriaLabel": {
+    "message": "Mute tab"
+  },
+  "unmuteAriaLabel": {
+    "message": "Unmute tab"
+  },
+  "closeTab": {
+    "message": "Close tab"
+  },
+  "menuNewTabRight": {
+    "message": "New Tab to Right"
+  },
+  "menuReloadTab": {
+    "message": "Reload Tab"
+  },
+  "menuPinTab": {
+    "message": "Pin Tab"
+  },
+  "menuUnpinTab": {
+    "message": "Unpin Tab"
+  },
+  "menuMuteTab": {
+    "message": "Mute Tab"
+  },
+  "menuUnmuteTab": {
+    "message": "Unmute Tab"
+  },
+  "menuUnloadTab": {
+    "message": "Unload Tab"
+  },
+  "menuDuplicateTab": {
+    "message": "Duplicate Tab"
+  },
+  "menuCloseTab": {
+    "message": "Close Tab"
+  },
+  "discardedTabLabel": {
+    "message": "Sleeping tab"
+  },
+  "discardedBadge": {
+    "message": "Sleeping"
+  },
+  "emptySearch": {
+    "message": "No matching tabs"
+  },
+  "emptyWindow": {
+    "message": "No tabs in this window"
+  },
+  "loadError": {
+    "message": "Failed to load tabs. Please try again."
+  }
+}

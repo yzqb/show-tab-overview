@@ -1,0 +1,183 @@
+{
+  "extName": {
+    "message": "Show Tab Overview"
+  },
+  "extDescription": {
+    "message": "显示标签页概览"
+  },
+  "actionTitle": {
+    "message": "显示标签页概览 (Alt+G)"
+  },
+  "commandDescription": {
+    "message": "显示标签页概览"
+  },
+  "pageTitle": {
+    "message": "标签页概览"
+  },
+  "searchPlaceholder": {
+    "message": "搜索标签页…"
+  },
+  "searchAriaLabel": {
+    "message": "搜索标签页"
+  },
+  "clearSearch": {
+    "message": "清除搜索"
+  },
+  "countTooltip": {
+    "message": "当前窗口标签页数量"
+  },
+  "tabCountSingle": {
+    "message": "目前打开 1 个标签页"
+  },
+  "tabCountSinglePinned": {
+    "message": "目前打开 1 个标签页（已固定 $PINNED$ 个）",
+    "placeholders": {
+      "pinned": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabCountPlural": {
+    "message": "目前打开 $COUNT$ 个标签页",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabCountPluralPinned": {
+    "message": "目前打开 $COUNT$ 个标签页（已固定 $PINNED$ 个）",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "pinned": {
+        "content": "$2"
+      }
+    }
+  },
+  "tabCountFiltered": {
+    "message": "匹配 $SHOWN$/$TOTAL$ 个标签页",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "newTabTitle": {
+    "message": "新建标签页 (N)"
+  },
+  "newTab": {
+    "message": "新建标签页"
+  },
+  "newTabPage": {
+    "message": "新标签页"
+  },
+  "settings": {
+    "message": "设置"
+  },
+  "back": {
+    "message": "返回"
+  },
+  "gridAriaLabel": {
+    "message": "标签页列表"
+  },
+  "themeLabel": {
+    "message": "外观主题"
+  },
+  "themeAuto": {
+    "message": "跟随系统"
+  },
+  "themeLight": {
+    "message": "浅色"
+  },
+  "themeDark": {
+    "message": "深色"
+  },
+  "gridColumnsLabel": {
+    "message": "网格列数"
+  },
+  "columnsOption": {
+    "message": "$COLS$ 列",
+    "placeholders": {
+      "cols": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcutLabel": {
+    "message": "快捷键"
+  },
+  "shortcutNoteBefore": {
+    "message": "默认快捷键为 "
+  },
+  "shortcutNoteMid": {
+    "message": "。如需修改，请前往 "
+  },
+  "shortcutNoteAfter": {
+    "message": " 管理扩展快捷键。"
+  },
+  "copiedAboutAddons": {
+    "message": "已复制 about:addons"
+  },
+  "audioPlayingTooltip": {
+    "message": "正在播放音频，单击静音"
+  },
+  "audioMutedTooltip": {
+    "message": "已静音，单击取消静音"
+  },
+  "muteAriaLabel": {
+    "message": "静音"
+  },
+  "unmuteAriaLabel": {
+    "message": "取消静音"
+  },
+  "closeTab": {
+    "message": "关闭标签页"
+  },
+  "menuNewTabRight": {
+    "message": "在右侧新建标签页"
+  },
+  "menuReloadTab": {
+    "message": "刷新标签页"
+  },
+  "menuPinTab": {
+    "message": "固定标签页"
+  },
+  "menuUnpinTab": {
+    "message": "取消固定标签页"
+  },
+  "menuMuteTab": {
+    "message": "静音标签页"
+  },
+  "menuUnmuteTab": {
+    "message": "取消静音标签页"
+  },
+  "menuUnloadTab": {
+    "message": "卸载标签页"
+  },
+  "menuDuplicateTab": {
+    "message": "克隆标签页"
+  },
+  "menuCloseTab": {
+    "message": "关闭标签页"
+  },
+  "discardedTabLabel": {
+    "message": "休眠标签页"
+  },
+  "discardedBadge": {
+    "message": "休眠"
+  },
+  "emptySearch": {
+    "message": "未找到匹配的标签页"
+  },
+  "emptyWindow": {
+    "message": "当前窗口没有标签页"
+  },
+  "loadError": {
+    "message": "加载标签页失败，请重试"
+  }
+}
