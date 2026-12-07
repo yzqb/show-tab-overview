@@ -23,20 +23,24 @@
 
 ## 安装与调试
 
-### 1. 临时载入调试（推荐用于开发与快速体验）
+### 1. 从 Firefox 官方扩展商店安装
+直接前往 Mozilla Add-ons（AMO）商店页面一键安装：
+- https://addons.mozilla.org/firefox/addon/show-tab-overview/
+
+### 2. 本地临时载入调试
 1. 在 Firefox 地址栏输入 `about:debugging#/runtime/this-firefox` 并按回车键。
 2. 单击 **「临时载入附加组件…」**（Load Temporary Add-on…）。
 3. 选择本项目目录下的 `manifest.json`（或 `dist/show-tab-overview-1.0.0.xpi`）。
 4. 按 `Alt+G` 或单击工具栏中的四宫格图标即可使用。
 
-### 2. 打包为 `.xpi`
+### 3. 打包为 `.xpi`
 在项目目录中运行：
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
 生成的安装包位于 `dist/show-tab-overview-1.0.0.xpi`。
 
-> **提示**：正式版 Firefox 永久安装 `.xpi` 需将安装包提交至 Mozilla AMO 进行自用签名（Unlisted 签名通常几分钟内完成，AMO 会自动分配扩展 ID）；若要在 Firefox Developer Edition / Nightly 中关闭 `xpinstall.signatures.required` 后直接拖入未签名包，需先在 `manifest.json` 中补充 `browser_specific_settings.gecko.id`。
+> **提示**：正式版 Firefox 永久安装需使用 Mozilla AMO 签名后的安装包；在 Firefox Developer Edition / Nightly 中，也可将 `xpinstall.signatures.required` 设为 `false` 后直接拖入未签名 `.xpi` 安装。
 
 ## 键盘快捷键一览
 

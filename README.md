@@ -25,20 +25,24 @@ A Firefox browser extension that displays a visual tab overview inside a toolbar
 
 ## Installation & Development
 
-### 1. Load Temporarily in Firefox
+### 1. Install from Firefox Add-ons
+Install directly from Mozilla Add-ons (AMO):
+- https://addons.mozilla.org/firefox/addon/show-tab-overview/
+
+### 2. Load Temporarily for Development
 1. Open `about:debugging#/runtime/this-firefox` in Firefox.
 2. Click **Load Temporary Add-on…**.
 3. Select `manifest.json` in this directory (or `dist/show-tab-overview-1.0.0.xpi`).
 4. Press `Alt+G` or click the toolbar icon to open the overview.
 
-### 2. Package as `.xpi`
+### 3. Package as `.xpi`
 Run in the project directory:
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
 The packaged add-on is output to `dist/show-tab-overview-1.0.0.xpi`.
 
-> **Note**: Installing an `.xpi` permanently in release Firefox requires signing it via Mozilla AMO (Unlisted self-distribution signing usually completes in a few minutes, and AMO assigns an add-on ID automatically). To install an unsigned `.xpi` directly in Firefox Developer Edition or Nightly with `xpinstall.signatures.required` set to `false`, add `browser_specific_settings.gecko.id` to `manifest.json` first.
+> **Note**: Installing an `.xpi` permanently in release Firefox requires a Mozilla-signed package from AMO. In Firefox Developer Edition or Nightly, you can also install an unsigned `.xpi` directly after setting `xpinstall.signatures.required` to `false`.
 
 ## Keyboard Shortcuts & Controls
 
