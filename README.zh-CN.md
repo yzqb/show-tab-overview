@@ -6,7 +6,7 @@
 
 ## 核心特性
 
-- **纯工具栏弹窗（Toolbar Popup）**：单击工具栏图标或按 `Alt+G` 立即弹出，不占用新标签页，弹窗尺寸固定采用 Firefox 最大尺寸（`800 × 600`）。
+- **纯工具栏弹窗（Toolbar Popup）**：单击工具栏图标或按 `Alt+G` 立即弹出，不占用新标签页。
 - **打开即抓最新画面（无感省电模式）**：
   - 仅对当前已打开的非隐私标签页维护轻量缩略图缓存，标签页关闭或跳转后自动清除磁盘残留，无需手动清理；
   - 每次打开弹窗时立即为所有可见标签页抓取当前最新画面（基于 Firefox `tabs.captureTab` 并配合 `scale` 轻量化缩放）；
@@ -30,7 +30,7 @@
 ### 2. 本地临时载入调试
 1. 在 Firefox 地址栏输入 `about:debugging#/runtime/this-firefox` 并按回车键。
 2. 单击 **「临时载入附加组件…」**（Load Temporary Add-on…）。
-3. 选择本项目目录下的 `manifest.json`（或 `dist/show-tab-overview-1.0.0.xpi`）。
+3. 选择本项目目录下的 `manifest.json`（或 `dist/show-tab-overview-1.0.1.xpi`）。
 4. 按 `Alt+G` 或单击工具栏中的四宫格图标即可使用。
 
 ### 3. 打包为 `.xpi`
@@ -38,7 +38,7 @@
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
-生成的安装包位于 `dist/show-tab-overview-1.0.0.xpi`。
+生成的安装包位于 `dist/show-tab-overview-1.0.1.xpi`。
 
 > **提示**：正式版 Firefox 永久安装需使用 Mozilla AMO 签名后的安装包；在 Firefox Developer Edition / Nightly 中，也可将 `xpinstall.signatures.required` 设为 `false` 后直接拖入未签名 `.xpi` 安装。
 

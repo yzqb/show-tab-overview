@@ -109,16 +109,55 @@
     }
   },
   "shortcutLabel": {
-    "message": "Shortcut"
+    "message": "Shortcuts"
   },
   "shortcutNoteBefore": {
-    "message": "Default shortcut is "
-  },
-  "shortcutNoteMid": {
-    "message": ". To change it, open "
+    "message": "To customize the global shortcut, open "
   },
   "shortcutNoteAfter": {
     "message": " to manage extension shortcuts."
+  },
+  "shortcutListAriaLabel": {
+    "message": "Keyboard shortcuts and controls"
+  },
+  "shortcutUnset": {
+    "message": "Not set"
+  },
+  "shortcutOpenOverview": {
+    "message": "Open Tab Overview"
+  },
+  "shortcutNavigate": {
+    "message": "Navigate between tabs"
+  },
+  "shortcutSwitchTab": {
+    "message": "Switch to selected tab"
+  },
+  "shortcutMuteTab": {
+    "message": "Mute / unmute selected tab"
+  },
+  "shortcutPinTab": {
+    "message": "Pin / unpin selected tab"
+  },
+  "shortcutNewTab": {
+    "message": "Open a new tab"
+  },
+  "shortcutCloseTab": {
+    "message": "Close selected tab"
+  },
+  "shortcutEsc": {
+    "message": "Clear search or close popup"
+  },
+  "shortcutMiddleClick": {
+    "message": "Close clicked tab"
+  },
+  "shortcutRightClick": {
+    "message": "Open tab context menu"
+  },
+  "shortcutKeyMiddleClick": {
+    "message": "Middle-click"
+  },
+  "shortcutKeyRightClick": {
+    "message": "Right-click"
   },
   "copiedAboutAddons": {
     "message": "Copied about:addons"

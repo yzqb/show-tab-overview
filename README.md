@@ -6,7 +6,7 @@ A Firefox browser extension that displays a visual tab overview inside a toolbar
 
 ## Features
 
-- **Toolbar Popup**: Opens via the toolbar button or `Alt+G` without taking up a tab, using Firefox's maximum popup size (`800 × 600`).
+- **Toolbar Popup**: Opens via the toolbar button or `Alt+G` without taking up a tab.
 - **Fresh On-Open Previews**:
   - Maintains a lightweight thumbnail cache scoped strictly to currently open non-private tabs; closed or navigated-away tabs are automatically pruned from disk cache.
   - Captures up-to-date thumbnails of visible tabs as soon as the popup opens (using Firefox's `tabs.captureTab` with adaptive `scale`), and re-captures automatically when a visible tab finishes loading—no background polling.
@@ -32,7 +32,7 @@ Install directly from Mozilla Add-ons (AMO):
 ### 2. Load Temporarily for Development
 1. Open `about:debugging#/runtime/this-firefox` in Firefox.
 2. Click **Load Temporary Add-on…**.
-3. Select `manifest.json` in this directory (or `dist/show-tab-overview-1.0.0.xpi`).
+3. Select `manifest.json` in this directory (or `dist/show-tab-overview-1.0.1.xpi`).
 4. Press `Alt+G` or click the toolbar icon to open the overview.
 
 ### 3. Package as `.xpi`
@@ -40,7 +40,7 @@ Run in the project directory:
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
-The packaged add-on is output to `dist/show-tab-overview-1.0.0.xpi`.
+The packaged add-on is output to `dist/show-tab-overview-1.0.1.xpi`.
 
 > **Note**: Installing an `.xpi` permanently in release Firefox requires a Mozilla-signed package from AMO. In Firefox Developer Edition or Nightly, you can also install an unsigned `.xpi` directly after setting `xpinstall.signatures.required` to `false`.
 

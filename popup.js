@@ -16,6 +16,7 @@
   const settingsColPills = document.getElementById('settings-col-pills');
   const settingsThemePills = document.getElementById('settings-theme-pills');
   const linkShortcuts = document.getElementById('link-shortcuts');
+  const shortcutOpenKey = document.getElementById('shortcut-open-key');
   const tooltipEl = document.getElementById('tab-tooltip');
   const tooltipTitleEl = document.getElementById('tab-tooltip-title');
   const tooltipUrlEl = document.getElementById('tab-tooltip-url');
@@ -1812,6 +1813,19 @@
     saveSettings();
   });
 
+  async function syncGlobalShortcutDisplay() {
+    if (!shortcutOpenKey || !browser.commands || typeof browser.commands.getAll !== 'function') return;
+    try {
+      const commands = await browser.commands.getAll();
+      const cmd = commands.find((c) => c.name === '_execute_browser_action');
+      if (cmd && typeof cmd.shortcut === 'string') {
+        const hasKey = cmd.shortcut.trim().length > 0;
+        shortcutOpenKey.textContent = hasKey ? cmd.shortcut : t('shortcutUnset');
+        shortcutOpenKey.classList.toggle('kbd-action', !hasKey);
+      }
+    } catch (_) {}
+  }
+
   linkShortcuts.addEventListener('click', async () => {
     if (browser.commands && typeof browser.commands.openShortcutSettings === 'function') {
       try {
@@ -1837,6 +1851,7 @@
 
   async function init() {
     await loadSettings();
+    syncGlobalShortcutDisplay();
 
     try {
       allTabs = (await browser.tabs.query({ currentWindow: true })) || [];

@@ -55,7 +55,7 @@
 
   /* Concentric Firefox Proton Radii */
   --radius-control: 8px;
-  --radius-pill-inner: 6px;
+  --radius-inner: 4px;
   --radius-card: 10px;
 
   /* Dimensions (Firefox toolbar popup max: 800x600) & Grid */
@@ -189,7 +189,7 @@ html[data-theme="dark"] {
 /* ── Density Tweaks by Column Count ── */
 html[data-cols="3"] { --gap: 12px; }
 html[data-cols="4"] { --gap: 10px; }
-html[data-cols="5"] { --gap: 9px; }
+html[data-cols="5"] { --gap: 8px; }
 
 html, body {
   width: var(--w);
@@ -214,10 +214,11 @@ html, body {
 /* ── Header Toolbar ── */
 #header {
   flex-shrink: 0;
+  height: 44px;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 12px 9px;
+  padding: 0 12px;
   background: var(--bg-elevated);
   border-bottom: 1px solid var(--border);
   z-index: 3;
@@ -233,7 +234,7 @@ html, body {
 
 .search-icon {
   position: absolute;
-  left: 9px;
+  left: 8px;
   width: 14px;
   height: 14px;
   color: var(--t3);
@@ -242,13 +243,13 @@ html, body {
 
 #search {
   width: 100%;
-  height: 30px;
-  padding: 0 28px 0 30px;
+  height: 28px;
+  padding: 0 28px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
   color: var(--t1);
-  font-size: 12.5px;
+  font-size: 13px;
   font-family: var(--font);
   outline: none;
   caret-color: var(--accent);
@@ -266,7 +267,7 @@ html, body {
 
 .search-clear {
   position: absolute;
-  right: 5px;
+  right: 4px;
   width: 20px;
   height: 20px;
   border: none;
@@ -285,8 +286,8 @@ html, body {
 }
 
 .search-clear svg {
-  width: 11px;
-  height: 11px;
+  width: 12px;
+  height: 12px;
 }
 
 .search-clear:hover {
@@ -295,7 +296,7 @@ html, body {
 }
 
 #count {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--t2);
   white-space: nowrap;
@@ -305,8 +306,8 @@ html, body {
 
 /* Toolbar Icon Buttons */
 .icon-btn {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: var(--radius-control);
   border: 1px solid var(--border);
   background: var(--surface);
@@ -320,8 +321,8 @@ html, body {
 }
 
 .icon-btn svg {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
 }
 
 .icon-btn:hover {
@@ -351,7 +352,7 @@ html, body {
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 12px 12px 14px;
+  padding: 12px;
   scrollbar-width: thin;
   scrollbar-color: var(--scroll-thumb) transparent;
   outline: none;
@@ -505,7 +506,7 @@ body.is-dragging .card:hover {
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   height: 28px;
   padding: 0 6px 0 8px;
   background: var(--surface-subtle);
@@ -514,27 +515,33 @@ body.is-dragging .card:hover {
 }
 
 html[data-cols="5"] .card-bar {
-  height: 25px;
+  height: 24px;
   padding: 0 4px 0 6px;
   gap: 4px;
 }
 
 .fav {
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
   border-radius: 3px;
   flex-shrink: 0;
   object-fit: contain;
 }
 
 .fav-fallback {
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
   flex-shrink: 0;
   color: var(--t3);
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+html[data-cols="5"] .fav,
+html[data-cols="5"] .fav-fallback {
+  width: 12px;
+  height: 12px;
 }
 
 .fav-fallback svg {
@@ -543,8 +550,8 @@ html[data-cols="5"] .card-bar {
 }
 
 .pin-icon {
-  width: 11px;
-  height: 11px;
+  width: 12px;
+  height: 12px;
   flex-shrink: 0;
   color: var(--accent);
   opacity: 0.85;
@@ -553,7 +560,7 @@ html[data-cols="5"] .card-bar {
 .ttl {
   flex: 1;
   min-width: 0;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--t1);
   white-space: nowrap;
@@ -564,11 +571,11 @@ html[data-cols="5"] .card-bar {
 /* Audio Playing / Mute Toggle Button (Firefox native style, bottom-right of card) */
 .btn-audio {
   position: absolute;
-  right: 7px;
-  bottom: 7px;
+  right: 8px;
+  bottom: 8px;
   z-index: 4;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border: 1px solid var(--audio-border);
   border-radius: 50%;
   cursor: pointer;
@@ -582,10 +589,10 @@ html[data-cols="5"] .card-bar {
 }
 
 html[data-cols="5"] .btn-audio {
-  right: 5px;
-  bottom: 5px;
-  width: 23px;
-  height: 23px;
+  right: 6px;
+  bottom: 6px;
+  width: 24px;
+  height: 24px;
 }
 
 .btn-audio[hidden] {
@@ -598,8 +605,8 @@ html[data-cols="5"] .btn-audio {
 }
 
 html[data-cols="5"] .btn-audio svg {
-  width: 12.5px;
-  height: 12.5px;
+  width: 12px;
+  height: 12px;
 }
 
 .btn-audio.playing {
@@ -651,8 +658,8 @@ html[data-cols="5"] .btn-audio svg {
 /* Close Tab Button */
 .btn-close-tab {
   flex-shrink: 0;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border: none;
   border-radius: 999px;
   background: transparent;
@@ -734,15 +741,15 @@ html[data-cols="5"] .btn-audio svg {
 }
 
 .placeholder img {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   border-radius: 6px;
   object-fit: contain;
   opacity: 0.78;
 }
 
 .placeholder-label {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--t3);
   max-width: 90%;
   overflow: hidden;
@@ -753,16 +760,22 @@ html[data-cols="5"] .btn-audio svg {
 /* Discarded / Sleeping Tab Pill */
 .discarded-badge {
   position: absolute;
-  left: 6px;
-  bottom: 6px;
-  padding: 2px 6px;
+  left: 8px;
+  bottom: 8px;
+  padding: 2px 8px;
   border-radius: 999px;
   background: rgba(21, 20, 26, 0.56);
   color: rgba(255, 255, 255, 0.88);
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 500;
   backdrop-filter: blur(6px);
   pointer-events: none;
+}
+
+html[data-cols="5"] .discarded-badge {
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 6px;
 }
 
 /* ── New Tab Card at End of Grid ── */
@@ -772,7 +785,7 @@ html[data-cols="5"] .btn-audio svg {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 8px;
   width: 100%;
   height: 100%;
   aspect-ratio: 16 / 11.4;
@@ -822,7 +835,7 @@ html[data-cols="5"] .btn-audio svg {
 }
 
 .card-new-tab span {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
 }
 
@@ -834,13 +847,13 @@ html[data-cols="5"] .btn-audio svg {
   align-items: center;
   justify-content: center;
   min-height: 220px;
-  gap: 10px;
+  gap: 12px;
   color: var(--t3);
 }
 
 #empty svg {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   opacity: 0.45;
 }
 
@@ -867,10 +880,11 @@ html[data-cols="5"] .btn-audio svg {
 
 #settings-header {
   flex-shrink: 0;
+  height: 44px;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  padding: 11px 14px;
+  padding: 0 12px;
   background: var(--bg-elevated);
   border-bottom: 1px solid var(--border);
 }
@@ -879,7 +893,8 @@ html[data-cols="5"] .btn-audio svg {
   justify-self: start;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
+  height: 28px;
   border: none;
   background: none;
   color: var(--accent);
@@ -887,14 +902,14 @@ html[data-cols="5"] .btn-audio svg {
   font-weight: 500;
   font-family: var(--font);
   cursor: pointer;
-  padding: 2px 4px;
-  border-radius: 6px;
+  padding: 0 8px 0 4px;
+  border-radius: var(--radius-control);
   transition: background-color 0.12s;
 }
 
 #settings-back svg {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
 }
 
 #settings-back:hover {
@@ -910,10 +925,10 @@ html[data-cols="5"] .btn-audio svg {
 #settings-body {
   flex: 1;
   overflow-y: auto;
-  padding: 16px 18px 20px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   scrollbar-width: thin;
   scrollbar-color: var(--scroll-thumb) transparent;
 }
@@ -925,24 +940,24 @@ html[data-cols="5"] .btn-audio svg {
 }
 
 .sg > label {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--t2);
 }
 
 .col-pills {
   display: flex;
-  gap: 6px;
+  gap: 8px;
 }
 
 .pill-btn {
   flex: 1;
-  height: 32px;
+  height: 28px;
   border-radius: var(--radius-control);
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--t2);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   font-family: var(--font);
   cursor: pointer;
@@ -964,16 +979,11 @@ html[data-cols="5"] .btn-audio svg {
 .note {
   font-size: 12px;
   color: var(--t2);
-  line-height: 1.6;
-  padding: 10px 12px;
+  line-height: 1.5;
+  padding: 8px 12px;
   border-radius: var(--radius-control);
   background: var(--surface);
   border: 1px solid var(--border);
-}
-
-.note strong {
-  color: var(--t1);
-  font-weight: 600;
 }
 
 .inline-link {
@@ -987,13 +997,88 @@ html[data-cols="5"] .btn-audio svg {
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: var(--radius-inner);
   transition: color 0.12s ease, background-color 0.12s ease;
 }
 
 .inline-link:hover {
   color: var(--accent-hover);
   background: var(--accent-soft);
+}
+
+.shortcut-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+  padding: 6px 12px;
+  min-width: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.shortcut-row:nth-child(odd) {
+  border-right: 1px solid var(--border);
+}
+
+.shortcut-row:nth-last-child(-n + 2) {
+  border-bottom: none;
+}
+
+.shortcut-desc {
+  font-size: 12px;
+  color: var(--t2);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shortcut-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.shortcut-keys kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-inner);
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  background: var(--surface-subtle);
+  color: var(--t1);
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.shortcut-keys kbd.kbd-action {
+  font-weight: 500;
+  color: var(--t2);
+  border-bottom-width: 1px;
+}
+
+.kbd-sep {
+  font-size: 11px;
+  color: var(--t3);
+  padding: 0 1px;
 }
 
 /* ── Tab Hover Tooltip (Title + URL) ── */
@@ -1003,7 +1088,7 @@ html[data-cols="5"] .btn-audio svg {
   left: 0;
   z-index: 30;
   max-width: 340px;
-  padding: 8px 11px;
+  padding: 8px 12px;
   border-radius: var(--radius-control);
   background: var(--surface);
   border: 1px solid var(--border-strong);
@@ -1014,7 +1099,7 @@ html[data-cols="5"] .btn-audio svg {
   transition: opacity 0.14s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
 #tab-tooltip.visible {
@@ -1051,7 +1136,7 @@ html[data-cols="5"] .btn-audio svg {
   top: 0;
   left: 0;
   z-index: 40;
-  min-width: 158px;
+  min-width: 160px;
   padding: 4px;
   border-radius: var(--radius-control);
   background: var(--surface);
@@ -1059,7 +1144,7 @@ html[data-cols="5"] .btn-audio svg {
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.08);
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -1080,13 +1165,14 @@ html[data-cols="5"] .btn-audio svg {
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 6px 9px;
+  min-height: 28px;
+  padding: 4px 8px;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-inner);
   background: transparent;
   color: var(--t1);
-  font-size: 12.5px;
-  font-weight: 450;
+  font-size: 13px;
+  font-weight: 400;
   font-family: var(--font);
   text-align: left;
   cursor: pointer;
@@ -1126,8 +1212,26 @@ html[data-cols="5"] .btn-audio svg {
 
 .menu-sep {
   height: 1px;
-  margin: 3px 6px;
+  margin: 4px;
   background: var(--border);
+}
+
+/* Unified Keyboard Focus Rings */
+.icon-btn:focus-visible,
+.pill-btn:focus-visible,
+.search-clear:focus-visible,
+.btn-audio:focus-visible,
+.btn-close-tab:focus-visible,
+.card-new-tab:focus-visible,
+#settings-back:focus-visible,
+.inline-link:focus-visible,
+.menu-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.menu-item:focus-visible {
+  outline-offset: -2px;
 }
 
 /* Reduced Motion Support */
@@ -1138,5 +1242,12 @@ html[data-cols="5"] .btn-audio svg {
   .btn-audio.playing .wave-1,
   .btn-audio.playing .wave-2 {
     animation: none !important;
+  }
+
+  .card,
+  #settings,
+  #tab-tooltip,
+  #card-menu {
+    transition: none !important;
   }
 }
