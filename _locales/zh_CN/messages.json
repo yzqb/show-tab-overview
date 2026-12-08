@@ -6,7 +6,15 @@
     "message": "显示标签页概览"
   },
   "actionTitle": {
-    "message": "显示标签页概览 (Alt+G)"
+    "message": "显示标签页概览"
+  },
+  "actionTitleWithShortcut": {
+    "message": "显示标签页概览 ($SHORTCUT$)",
+    "placeholders": {
+      "shortcut": {
+        "content": "$1"
+      }
+    }
   },
   "commandDescription": {
     "message": "显示标签页概览"

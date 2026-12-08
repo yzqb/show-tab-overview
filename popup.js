@@ -1785,11 +1785,17 @@
   function openSettings() {
     hideTabTooltip();
     closeCardMenu();
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
     settingsEl.classList.add('open');
     settingsEl.setAttribute('aria-hidden', 'false');
   }
 
   function closeSettings() {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
     settingsEl.classList.remove('open');
     settingsEl.setAttribute('aria-hidden', 'true');
   }

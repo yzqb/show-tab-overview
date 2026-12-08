@@ -6,7 +6,7 @@ A Firefox browser extension that displays a visual tab overview inside a toolbar
 
 ## Features
 
-- **Toolbar Popup**: Opens via the toolbar button or `Alt+G` without taking up a tab.
+- **Toolbar Popup**: Opens via the toolbar button or a customizable keyboard shortcut without taking up a tab.
 - **Fresh On-Open Previews**:
   - Maintains a lightweight thumbnail cache scoped strictly to currently open non-private tabs; closed or navigated-away tabs are automatically pruned from disk cache.
   - Captures up-to-date thumbnails of visible tabs as soon as the popup opens (using Firefox's `tabs.captureTab` with adaptive `scale`), and re-captures automatically when a visible tab finishes loading—no background polling.
@@ -21,7 +21,7 @@ A Firefox browser extension that displays a visual tab overview inside a toolbar
 - **Browser-Matched Styling**: Concentric rounded corners aligned with Firefox Proton (`8px` controls, `10px` cards, `999px` badges).
 - **Customizable Grid Columns**: Choose **3, 4, or 5 columns** in Settings (default: 4 columns).
 - **Localization**: Built-in English (`en`, default) and Simplified Chinese (`zh_CN`), switching automatically with your Firefox UI language.
-- **Default Shortcut (`Alt+G`)**: Ready out of the box, with a direct link to `about:addons` in Settings to customize shortcuts.
+- **Customizable Keyboard Shortcut**: View all shortcuts inside Settings, with a direct link to `about:addons` to customize the global shortcut.
 
 ## Installation & Development
 
@@ -33,7 +33,7 @@ Install directly from Mozilla Add-ons (AMO):
 1. Open `about:debugging#/runtime/this-firefox` in Firefox.
 2. Click **Load Temporary Add-on…**.
 3. Select `manifest.json` in this directory (or `dist/show-tab-overview-1.0.1.xpi`).
-4. Press `Alt+G` or click the toolbar icon to open the overview.
+4. Click the toolbar icon or use your customizable keyboard shortcut to open the overview.
 
 ### 3. Package as `.xpi`
 Run in the project directory:
@@ -48,7 +48,7 @@ The packaged add-on is output to `dist/show-tab-overview-1.0.1.xpi`.
 
 | Shortcut / Action | Description |
 | --- | --- |
-| `Alt+G` | Open Tab Overview popup |
+| Custom keyboard shortcut | Open Tab Overview popup |
 | `↑` `↓` `←` `→` | Navigate between tabs |
 | `Enter` / `Space` | Switch to the selected tab |
 | `M` | Mute / unmute the selected tab |

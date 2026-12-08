@@ -6,7 +6,15 @@
     "message": "Show tab overview"
   },
   "actionTitle": {
-    "message": "Show Tab Overview (Alt+G)"
+    "message": "Show Tab Overview"
+  },
+  "actionTitleWithShortcut": {
+    "message": "Show Tab Overview ($SHORTCUT$)",
+    "placeholders": {
+      "shortcut": {
+        "content": "$1"
+      }
+    }
   },
   "commandDescription": {
     "message": "Show Tab Overview"

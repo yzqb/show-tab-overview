@@ -225,3 +225,34 @@ browser.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     }
   }
 });
+
+// Keep toolbar button tooltip synced with the user's actual configured shortcut
+function applyActionTitle(shortcut) {
+  if (!browser.browserAction || typeof browser.browserAction.setTitle !== 'function') return;
+  const trimmed = typeof shortcut === 'string' ? shortcut.trim() : '';
+  const title = trimmed
+    ? browser.i18n.getMessage('actionTitleWithShortcut', [trimmed])
+    : browser.i18n.getMessage('actionTitle');
+  if (title) {
+    browser.browserAction.setTitle({ title }).catch(() => {});
+  }
+}
+
+async function syncActionTitle() {
+  if (!browser.commands || typeof browser.commands.getAll !== 'function') return;
+  try {
+    const commands = await browser.commands.getAll();
+    const cmd = commands.find((c) => c.name === '_execute_browser_action');
+    applyActionTitle(cmd ? cmd.shortcut : '');
+  } catch (_) {}
+}
+
+syncActionTitle();
+
+if (browser.commands && browser.commands.onChanged) {
+  browser.commands.onChanged.addListener((changeInfo) => {
+    if (changeInfo && changeInfo.name === '_execute_browser_action') {
+      applyActionTitle(changeInfo.newShortcut);
+    }
+  });
+}
