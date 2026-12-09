@@ -189,7 +189,8 @@ browser.tabs.onRemoved.addListener((tabId) => {
   schedulePrune(350);
 });
 
-browser.windows.onRemoved.addListener(() => {
+browser.windows.onRemoved.addListener((windowId) => {
+  windowIconColor.delete(windowId);
   schedulePrune(350);
 });
 
@@ -253,6 +254,311 @@ if (browser.commands && browser.commands.onChanged) {
   browser.commands.onChanged.addListener((changeInfo) => {
     if (changeInfo && changeInfo.name === '_execute_browser_action') {
       applyActionTitle(changeInfo.newShortcut);
+    }
+  });
+}
+
+// Keep toolbar icon color synced with Firefox themes (Nova, custom, dynamic, etc.)
+const ICON_SIZES = [16, 24, 32];
+const ICON_RECTS = [
+  [1.5, 2.5],
+  [9.5, 2.5],
+  [1.5, 9.5],
+  [9.5, 9.5],
+];
+const ICON_CACHE_LIMIT = 24;
+const NOVA_DEFAULT_LIGHT_ICON = '#75669f'; // Mozilla Acorn Violet Desaturated 50
+const NOVA_DEFAULT_DARK_ICON = '#e7e1f8'; // Firefox 162 Nova default dark toolbar icon
+const iconImageDataCache = new Map(); // color -> { 16: ImageData, 24: ImageData, 32: ImageData }
+const windowIconColor = new Map(); // windowId (or 'global') -> resolved color string or ''
+const darkSchemeMedia = typeof window.matchMedia === 'function'
+  ? window.matchMedia('(prefers-color-scheme: dark)')
+  : null;
+let isNovaLockedVersion = false;
+
+function normalizeThemeColor(val) {
+  if (!val) return null;
+  if (typeof val === 'string') {
+    const trimmed = val.trim();
+    return trimmed.length > 0 ? trimmed : null;
+  }
+  if (Array.isArray(val) && val.length >= 3) {
+    const [r, g, b, a] = val;
+    return val.length >= 4
+      ? `rgba(${r}, ${g}, ${b}, ${a})`
+      : `rgb(${r}, ${g}, ${b})`;
+  }
+  return null;
+}
+
+function extractToolbarIconColor(theme) {
+  if (!theme || !theme.colors) return null;
+  const c = theme.colors;
+  return (
+    normalizeThemeColor(c.icons) ||
+    normalizeThemeColor(c.toolbar_text) ||
+    normalizeThemeColor(c.bookmark_text) ||
+    normalizeThemeColor(c.tab_background_text)
+  );
+}
+
+function parseCssColorRgb(color) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1;
+  canvas.height = 1;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  ctx.fillStyle = '#010203';
+  ctx.fillStyle = color;
+  if (ctx.fillStyle === '#010203') {
+    ctx.fillStyle = '#fefdfc';
+    ctx.fillStyle = color;
+    if (ctx.fillStyle === '#fefdfc') return null;
+  }
+  ctx.fillRect(0, 0, 1, 1);
+  const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+  return [r, g, b];
+}
+
+function rgbLuminance(r, g, b) {
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+}
+
+function rgbToHsl(r, g, b) {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h = 0;
+  if (max === rn) h = (gn - bn) / d + (gn < bn ? 6 : 0);
+  else if (max === gn) h = (bn - rn) / d + 2;
+  else h = (rn - gn) / d + 4;
+  return [h / 6, s, l];
+}
+
+function hslToRgb(h, s, l) {
+  if (s === 0) {
+    const v = Math.round(l * 255);
+    return [v, v, v];
+  }
+  const hue2rgb = (p, q, t) => {
+    let tt = t;
+    if (tt < 0) tt += 1;
+    if (tt > 1) tt -= 1;
+    if (tt < 1 / 6) return p + (q - p) * 6 * tt;
+    if (tt < 1 / 2) return q;
+    if (tt < 2 / 3) return p + (q - p) * (2 / 3 - tt) * 6;
+    return p;
+  };
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  return [
+    Math.round(hue2rgb(p, q, h + 1 / 3) * 255),
+    Math.round(hue2rgb(p, q, h) * 255),
+    Math.round(hue2rgb(p, q, h - 1 / 3) * 255),
+  ];
+}
+
+function tintWhiteForNovaDarkToolbar(r, g, b) {
+  const [h, s] = rgbToHsl(r, g, b);
+  const targetSat = s < 0.12 ? s : Math.min(s, 0.85);
+  const [nr, ng, nb] = hslToRgb(h, targetSat, 0.95);
+  return `rgb(${nr}, ${ng}, ${nb})`;
+}
+
+function liftColorForDarkToolbar(r, g, b) {
+  const [hNorm, s] = rgbToHsl(r, g, b);
+  const isNeutral = s < 0.12;
+  if (isNeutral) {
+    const [nr, ng, nb] = hslToRgb(hNorm, s, 0.88);
+    return `rgb(${nr}, ${ng}, ${nb})`;
+  }
+
+  let hDeg = hNorm * 360;
+  // Compensate warm-hue shift used by light-mode darkened Classic icons (red/orange/yellow)
+  if (hDeg >= 10 && hDeg < 42) {
+    hDeg += 9;
+  } else if (hDeg >= 332 && hDeg < 352) {
+    hDeg += 12;
+  }
+  const h = (((hDeg % 360) + 360) % 360) / 360;
+  const targetSat = Math.min(s, 0.92);
+  const targetLum = hDeg >= 38 && hDeg <= 65 ? 0.78 : 0.72;
+
+  let lo = 0.50;
+  let hi = 0.92;
+  let best = hslToRgb(h, targetSat, 0.72);
+  for (let i = 0; i < 10; i++) {
+    const mid = (lo + hi) / 2;
+    const cand = hslToRgb(h, targetSat, mid);
+    best = cand;
+    if (rgbLuminance(cand[0], cand[1], cand[2]) < targetLum) {
+      lo = mid;
+    } else {
+      hi = mid;
+    }
+  }
+  return `rgb(${best[0]}, ${best[1]}, ${best[2]})`;
+}
+
+function renderToolbarIconSet(color) {
+  if (iconImageDataCache.has(color)) {
+    return iconImageDataCache.get(color);
+  }
+  if (!parseCssColorRgb(color)) return null;
+
+  const imageData = {};
+  for (const size of ICON_SIZES) {
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    const scale = size / 16;
+    ctx.scale(scale, scale);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.lineJoin = 'round';
+
+    ctx.beginPath();
+    for (const [x, y] of ICON_RECTS) {
+      ctx.roundRect(x, y, 5, 4, 1.2);
+    }
+    ctx.stroke();
+
+    imageData[size] = ctx.getImageData(0, 0, size, size);
+  }
+
+  if (iconImageDataCache.size >= ICON_CACHE_LIMIT) {
+    const oldestKey = iconImageDataCache.keys().next().value;
+    iconImageDataCache.delete(oldestKey);
+  }
+  iconImageDataCache.set(color, imageData);
+  return imageData;
+}
+
+function hasThemeImages(theme) {
+  const imgs = theme && theme.images;
+  if (!imgs) return false;
+  if (imgs.theme_frame || imgs.headerURL) return true;
+  if (Array.isArray(imgs.additional_backgrounds) && imgs.additional_backgrounds.length > 0) {
+    return true;
+  }
+  return false;
+}
+
+function resolveToolbarIconColor(theme) {
+  const isDark = Boolean(darkSchemeMedia && darkSchemeMedia.matches);
+  const explicit = extractToolbarIconColor(theme);
+  if (explicit) {
+    // Work around Firefox Bug 1542044: dual-mode themes expose light-mode dark icon
+    // colors in theme.getCurrent() even when dark_theme is active.
+    if (isDark) {
+      const rgb = parseCssColorRgb(explicit);
+      if (rgb && rgbLuminance(rgb[0], rgb[1], rgb[2]) < 0.45) {
+        // Nova / gradient-header themes use ultra-pale tinted white icons in dark mode
+        if (hasThemeImages(theme)) {
+          return tintWhiteForNovaDarkToolbar(rgb[0], rgb[1], rgb[2]);
+        }
+        // Flat solid-color Classic themes preserve their vibrant hue in dark mode
+        return liftColorForDarkToolbar(rgb[0], rgb[1], rgb[2]);
+      }
+    }
+    return explicit;
+  }
+  if (isNovaLockedVersion) {
+    return isDark ? NOVA_DEFAULT_DARK_ICON : NOVA_DEFAULT_LIGHT_ICON;
+  }
+  return null;
+}
+
+async function applyThemeToIcon(theme, windowId) {
+  if (!browser.browserAction || typeof browser.browserAction.setIcon !== 'function') return;
+  const key = typeof windowId === 'number' ? windowId : 'global';
+  const color = resolveToolbarIconColor(theme) || '';
+  if (windowIconColor.get(key) === color) return;
+
+  try {
+    if (color) {
+      const imageData = renderToolbarIconSet(color);
+      if (imageData) {
+        const details = typeof windowId === 'number' ? { imageData, windowId } : { imageData };
+        await browser.browserAction.setIcon(details);
+        windowIconColor.set(key, color);
+        return;
+      }
+    }
+    const resetDetails = typeof windowId === 'number' ? { path: null, windowId } : { path: null };
+    await browser.browserAction.setIcon(resetDetails);
+    windowIconColor.set(key, '');
+  } catch (_) {}
+}
+
+async function syncWindowTheme(windowId) {
+  if (!browser.theme || typeof browser.theme.getCurrent !== 'function') return;
+  try {
+    const theme = typeof windowId === 'number'
+      ? await browser.theme.getCurrent(windowId)
+      : await browser.theme.getCurrent();
+    await applyThemeToIcon(theme, windowId);
+  } catch (_) {}
+}
+
+async function syncAllWindowThemes() {
+  if (!browser.theme || typeof browser.theme.getCurrent !== 'function') return;
+  try {
+    if (browser.windows && typeof browser.windows.getAll === 'function') {
+      const wins = await browser.windows.getAll();
+      await Promise.all(wins.map((w) => syncWindowTheme(w.id)));
+      return;
+    }
+    await syncWindowTheme();
+  } catch (_) {}
+}
+
+async function initThemeIconSync() {
+  try {
+    if (browser.runtime && typeof browser.runtime.getBrowserInfo === 'function') {
+      const info = await browser.runtime.getBrowserInfo();
+      const major = parseInt(String(info && info.version ? info.version : ''), 10);
+      isNovaLockedVersion = Number.isFinite(major) && major >= 162;
+    }
+  } catch (_) {}
+  await syncAllWindowThemes();
+}
+
+initThemeIconSync();
+
+if (darkSchemeMedia && typeof darkSchemeMedia.addEventListener === 'function') {
+  darkSchemeMedia.addEventListener('change', () => {
+    windowIconColor.clear();
+    syncAllWindowThemes();
+  });
+}
+
+if (browser.theme && browser.theme.onUpdated) {
+  browser.theme.onUpdated.addListener((updateInfo) => {
+    if (!updateInfo) return;
+    if (typeof updateInfo.windowId === 'number') {
+      applyThemeToIcon(updateInfo.theme, updateInfo.windowId);
+    } else {
+      windowIconColor.clear();
+      applyThemeToIcon(updateInfo.theme);
+      syncAllWindowThemes();
+    }
+  });
+}
+
+if (browser.windows && browser.windows.onCreated) {
+  browser.windows.onCreated.addListener((win) => {
+    if (win && typeof win.id === 'number') {
+      syncWindowTheme(win.id);
     }
   });
 }

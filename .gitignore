@@ -1,0 +1,10 @@
+# Build artifacts (upload .xpi to GitHub Releases instead)
+dist/
+*.xpi
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

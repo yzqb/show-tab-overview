@@ -223,16 +223,257 @@
     ]);
   }
 
+  // ── Theme-Adaptive Accent Color ────────────────────────────────────────────
+  const ACCENT_CSS_PROPS = [
+    '--accent',
+    '--accent-hover',
+    '--accent-soft',
+    '--accent-ring',
+    '--audio-glow-border',
+    '--audio-glow-a',
+    '--audio-glow-b',
+  ];
+  const NOVA_DEFAULT_ACCENT_LIGHT = [117, 66, 229]; // #7542e5 (Acorn Violet 60)
+  const NOVA_DEFAULT_ACCENT_DARK = [184, 156, 245]; // #b89cf5 (Acorn Violet 35)
+  const darkSchemeMedia = typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-color-scheme: dark)')
+    : null;
+
+  let currentAccentSource = null; // null | { mode: 'nova-default' } | { mode: 'rgb', rgb: [r, g, b] }
+  let isNovaLockedVersion = false;
+
+  function isPopupDark() {
+    if (settings.theme === 'dark') return true;
+    if (settings.theme === 'light') return false;
+    return Boolean(darkSchemeMedia && darkSchemeMedia.matches);
+  }
+
+  function normalizeThemeColor(val) {
+    if (!val) return null;
+    if (typeof val === 'string') {
+      const trimmed = val.trim();
+      return trimmed.length > 0 ? trimmed : null;
+    }
+    if (Array.isArray(val) && val.length >= 3) {
+      const [r, g, b, a] = val;
+      return val.length >= 4
+        ? `rgba(${r}, ${g}, ${b}, ${a})`
+        : `rgb(${r}, ${g}, ${b})`;
+    }
+    return null;
+  }
+
+  function parseCssColorRgb(color) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1;
+    canvas.height = 1;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    ctx.fillStyle = '#010203';
+    ctx.fillStyle = color;
+    if (ctx.fillStyle === '#010203') {
+      ctx.fillStyle = '#fefdfc';
+      ctx.fillStyle = color;
+      if (ctx.fillStyle === '#fefdfc') return null;
+    }
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+    return [r, g, b];
+  }
+
+  function rgbLuminance(r, g, b) {
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  }
+
+  function rgbToHsl(r, g, b) {
+    const rn = r / 255;
+    const gn = g / 255;
+    const bn = b / 255;
+    const max = Math.max(rn, gn, bn);
+    const min = Math.min(rn, gn, bn);
+    const l = (max + min) / 2;
+    if (max === min) return [0, 0, l];
+    const d = max - min;
+    const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    let h = 0;
+    if (max === rn) h = (gn - bn) / d + (gn < bn ? 6 : 0);
+    else if (max === gn) h = (bn - rn) / d + 2;
+    else h = (rn - gn) / d + 4;
+    return [h / 6, s, l];
+  }
+
+  function hslToRgb(h, s, l) {
+    if (s === 0) {
+      const v = Math.round(l * 255);
+      return [v, v, v];
+    }
+    const hue2rgb = (p, q, t) => {
+      let tt = t;
+      if (tt < 0) tt += 1;
+      if (tt > 1) tt -= 1;
+      if (tt < 1 / 6) return p + (q - p) * 6 * tt;
+      if (tt < 1 / 2) return q;
+      if (tt < 2 / 3) return p + (q - p) * (2 / 3 - tt) * 6;
+      return p;
+    };
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    const p = 2 * l - q;
+    return [
+      Math.round(hue2rgb(p, q, h + 1 / 3) * 255),
+      Math.round(hue2rgb(p, q, h) * 255),
+      Math.round(hue2rgb(p, q, h - 1 / 3) * 255),
+    ];
+  }
+
+  function calibrateAccentRgb(rgb, dark) {
+    const [h, s] = rgbToHsl(rgb[0], rgb[1], rgb[2]);
+    const targetSat = Math.min(Math.max(s, 0.55), 0.86);
+    const targetLum = dark ? 0.66 : 0.39;
+
+    let lo = dark ? 0.45 : 0.22;
+    let hi = dark ? 0.88 : 0.62;
+    let best = hslToRgb(h, targetSat, dark ? 0.65 : 0.44);
+    for (let i = 0; i < 10; i++) {
+      const mid = (lo + hi) / 2;
+      const cand = hslToRgb(h, targetSat, mid);
+      best = cand;
+      if (rgbLuminance(cand[0], cand[1], cand[2]) < targetLum) {
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+    return best;
+  }
+
+  function extractAccentSourceFromTheme(theme) {
+    const c = theme && theme.colors;
+    if (c) {
+      const candidates = [
+        c.icons_attention,
+        c.toolbar_field_border_focus,
+        c.popup_highlight,
+        c.tab_line,
+        c.icons,
+        c.toolbar_text,
+        c.bookmark_text,
+        c.frame,
+      ];
+      for (const raw of candidates) {
+        const cssColor = normalizeThemeColor(raw);
+        if (!cssColor) continue;
+        const rgb = parseCssColorRgb(cssColor);
+        if (!rgb) continue;
+        const [, sat] = rgbToHsl(rgb[0], rgb[1], rgb[2]);
+        if (sat >= 0.14) {
+          return { mode: 'rgb', rgb };
+        }
+      }
+      return null;
+    }
+    if (isNovaLockedVersion) {
+      return { mode: 'nova-default' };
+    }
+    return null;
+  }
+
+  function clearAccentOverrides() {
+    for (const prop of ACCENT_CSS_PROPS) {
+      html.style.removeProperty(prop);
+    }
+  }
+
+  function applyAccentToUI() {
+    if (!currentAccentSource) {
+      clearAccentOverrides();
+      return;
+    }
+    const dark = isPopupDark();
+    let baseRgb;
+    if (currentAccentSource.mode === 'nova-default') {
+      baseRgb = dark ? NOVA_DEFAULT_ACCENT_DARK : NOVA_DEFAULT_ACCENT_LIGHT;
+    } else if (currentAccentSource.mode === 'rgb' && Array.isArray(currentAccentSource.rgb)) {
+      baseRgb = calibrateAccentRgb(currentAccentSource.rgb, dark);
+    } else {
+      clearAccentOverrides();
+      return;
+    }
+
+    const [r, g, b] = baseRgb;
+    const [h, s, l] = rgbToHsl(r, g, b);
+    const [hr, hg, hb] = hslToRgb(h, s, dark ? Math.min(0.92, l + 0.08) : Math.max(0.18, l - 0.07));
+
+    html.style.setProperty('--accent', `rgb(${r}, ${g}, ${b})`);
+    html.style.setProperty('--accent-hover', `rgb(${hr}, ${hg}, ${hb})`);
+    html.style.setProperty('--accent-soft', `rgba(${r}, ${g}, ${b}, ${dark ? 0.20 : 0.12})`);
+    html.style.setProperty('--accent-ring', `rgba(${r}, ${g}, ${b}, ${dark ? 0.42 : 0.34})`);
+    html.style.setProperty('--audio-glow-border', `rgba(${r}, ${g}, ${b}, ${dark ? 0.28 : 0.20})`);
+    html.style.setProperty(
+      '--audio-glow-a',
+      `0 0 0px 0px rgba(${r}, ${g}, ${b}, 0), 0 2px ${dark ? 8 : 6}px rgba(0, 0, 0, ${dark ? 0.36 : 0.12})`
+    );
+    html.style.setProperty(
+      '--audio-glow-b',
+      `0 0 ${dark ? 22 : 18}px 1px rgba(${r}, ${g}, ${b}, ${dark ? 0.48 : 0.38}), 0 2px ${dark ? 8 : 6}px rgba(0, 0, 0, ${dark ? 0.36 : 0.12})`
+    );
+  }
+
+  function applyThemeForPopup(theme) {
+    currentAccentSource = extractAccentSourceFromTheme(theme);
+    try {
+      if (currentAccentSource) {
+        localStorage.setItem('tabOverviewAccentFast', JSON.stringify(currentAccentSource));
+      } else {
+        localStorage.removeItem('tabOverviewAccentFast');
+      }
+    } catch (_) {}
+    applyAccentToUI();
+  }
+
+  async function syncThemeAccent() {
+    if (!browser.theme || typeof browser.theme.getCurrent !== 'function') return;
+    try {
+      if (browser.runtime && typeof browser.runtime.getBrowserInfo === 'function') {
+        const info = await browser.runtime.getBrowserInfo();
+        const major = parseInt(String(info && info.version ? info.version : ''), 10);
+        isNovaLockedVersion = Number.isFinite(major) && major >= 162;
+      }
+    } catch (_) {}
+    try {
+      const theme = currentWindowId !== null
+        ? await browser.theme.getCurrent(currentWindowId)
+        : await browser.theme.getCurrent();
+      applyThemeForPopup(theme);
+    } catch (_) {}
+  }
+
+  function onBrowserThemeUpdated(updateInfo) {
+    if (!updateInfo) return;
+    if (typeof updateInfo.windowId === 'number' && currentWindowId !== null && updateInfo.windowId !== currentWindowId) {
+      return;
+    }
+    applyThemeForPopup(updateInfo.theme);
+  }
+
+  function onColorSchemeChanged() {
+    applyAccentToUI();
+  }
+
   // ── Settings Management ────────────────────────────────────────────────────
   function applyInstantCachedSettings() {
     try {
       const raw = localStorage.getItem('tabOverviewSettingsFast');
-      if (!raw) return;
-      const s = JSON.parse(raw);
-      if (VALID_COLS.includes(Number(s.cols))) settings.cols = Number(s.cols);
-      if (VALID_THEMES.includes(s.theme)) settings.theme = s.theme;
-      applySettingsToUI();
+      if (raw) {
+        const s = JSON.parse(raw);
+        if (VALID_COLS.includes(Number(s.cols))) settings.cols = Number(s.cols);
+        if (VALID_THEMES.includes(s.theme)) settings.theme = s.theme;
+      }
     } catch (_) {}
+    try {
+      const accentRaw = localStorage.getItem('tabOverviewAccentFast');
+      if (accentRaw) currentAccentSource = JSON.parse(accentRaw);
+    } catch (_) {}
+    applySettingsToUI();
   }
 
   async function loadSettings() {
@@ -279,6 +520,8 @@
     settingsThemePills.querySelectorAll('.pill-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.theme === settings.theme);
     });
+
+    applyAccentToUI();
   }
 
   function setCols(n) {
@@ -1864,6 +2107,7 @@
       if (allTabs.length > 0) {
         currentWindowId = allTabs[0].windowId;
       }
+      syncThemeAccent();
 
       const tabQuery = allTabs.map((t) => ({ id: t.id, url: t.url || '' }));
       const snapshot = await browser.runtime
@@ -1890,6 +2134,12 @@
       browser.tabs.onActivated.addListener(onTabActivated);
       browser.tabs.onCreated.addListener(onTabCreated);
       browser.tabs.onMoved.addListener(onTabMoved);
+      if (browser.theme && browser.theme.onUpdated) {
+        browser.theme.onUpdated.addListener(onBrowserThemeUpdated);
+      }
+      if (darkSchemeMedia && typeof darkSchemeMedia.addEventListener === 'function') {
+        darkSchemeMedia.addEventListener('change', onColorSchemeChanged);
+      }
     } catch (err) {
       gridEl.replaceChildren();
       const empty = document.createElement('div');
@@ -1909,6 +2159,12 @@
     browser.tabs.onActivated.removeListener(onTabActivated);
     browser.tabs.onCreated.removeListener(onTabCreated);
     browser.tabs.onMoved.removeListener(onTabMoved);
+    if (browser.theme && browser.theme.onUpdated) {
+      browser.theme.onUpdated.removeListener(onBrowserThemeUpdated);
+    }
+    if (darkSchemeMedia && typeof darkSchemeMedia.removeEventListener === 'function') {
+      darkSchemeMedia.removeEventListener('change', onColorSchemeChanged);
+    }
   });
 
   init();
