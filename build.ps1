@@ -73,8 +73,9 @@ function Write-Xpi {
 $outRelease = Join-Path $distDir "show-tab-overview-$version.xpi"
 Write-Xpi -OutPath $outRelease
 
-# 2. Self-distributed Dev build (omit gecko.id, suffix extName with " (Dev)")
-$devManifest = [regex]::Replace($manifestRaw, '(?m)^\s*"id"\s*:\s*"[^"]+"\s*,\r?\n', '')
+# 2. Self-distributed Dev build (dedicated dev gecko.id, suffix extName with " (Dev)")
+$devGeckoId = '{3d7fed41-9415-46fd-8f02-45ca014910fe}'
+$devManifest = [regex]::Replace($manifestRaw, '(?m)^(\s*"id"\s*:\s*)"[^"]+"', "`$1`"$devGeckoId`"")
 $extNamePattern = '(?s)("extName"\s*:\s*\{\s*"message"\s*:\s*)"Show Tab Overview"'
 $devEnMessages = [regex]::Replace((Get-Content -Raw -Encoding UTF8 (Join-Path $root '_locales\en\messages.json')), $extNamePattern, '$1"Show Tab Overview (Dev)"')
 $devZhMessages = [regex]::Replace((Get-Content -Raw -Encoding UTF8 (Join-Path $root '_locales\zh_CN\messages.json')), $extNamePattern, '$1"Show Tab Overview (Dev)"')
