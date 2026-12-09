@@ -4,6 +4,16 @@ English | [简体中文](README.zh-CN.md)
 
 A Firefox browser extension that displays a visual tab overview inside a toolbar popup—no extra tab required.
 
+## Screenshots
+
+| Light Theme & Hover Tooltip | Dark Theme & Context Menu |
+| :---: | :---: |
+| ![Light Theme & Hover Tooltip](amo-screenshots/01-light-overview.png) | ![Dark Theme & Context Menu](amo-screenshots/02-dark-context-menu.png) |
+
+| Instant Search | Settings & Shortcuts |
+| :---: | :---: |
+| ![Instant Search](amo-screenshots/04-search.png) | ![Settings & Shortcuts](amo-screenshots/03-settings.png) |
+
 ## Features
 
 - **Toolbar Popup**: Opens via the toolbar button or a customizable keyboard shortcut without taking up a tab.

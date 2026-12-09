@@ -4,6 +4,16 @@
 
 在 Firefox 工具栏弹窗（Toolbar Popup）中提供 **显示标签页概览（Show Tab Overview）** 功能，无需额外占用标签页。
 
+## 界面预览
+
+| 浅色模式与悬停提示 | 深色模式与右键菜单 |
+| :---: | :---: |
+| ![浅色模式与悬停提示](amo-screenshots/01-light-overview.png) | ![深色模式与右键菜单](amo-screenshots/02-dark-context-menu.png) |
+
+| 实时搜索过滤 | 设置与快捷键一览 |
+| :---: | :---: |
+| ![实时搜索过滤](amo-screenshots/04-search.png) | ![设置与快捷键一览](amo-screenshots/03-settings.png) |
+
 ## 核心特性
 
 - **纯工具栏弹窗（Toolbar Popup）**：单击工具栏图标或通过自定义键盘快捷键立即弹出，不占用新标签页。
