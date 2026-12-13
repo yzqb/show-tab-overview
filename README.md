@@ -1,8 +1,14 @@
+<div align="center">
+
+<img src="icons/icon.svg" width="72" height="72" alt="Show Tab Overview">
+
 # Show Tab Overview
+
+A clean visual tab overview inside a Firefox toolbar popup — no extra tab required.
 
 English | [简体中文](README.zh-CN.md)
 
-A Firefox browser extension that displays a visual tab overview inside a toolbar popup—no extra tab required.
+</div>
 
 ## Screenshots
 
@@ -16,49 +22,30 @@ A Firefox browser extension that displays a visual tab overview inside a toolbar
 
 ## Features
 
-- **Toolbar Popup**: Opens via the toolbar button or a customizable keyboard shortcut without taking up a tab.
-- **Fresh On-Open Previews**:
-  - Maintains a lightweight thumbnail cache scoped strictly to currently open non-private tabs; closed or navigated-away tabs are automatically pruned from disk cache.
-  - Captures up-to-date thumbnails of visible tabs as soon as the popup opens (using Firefox's `tabs.captureTab` with adaptive `scale`), and re-captures automatically when a visible tab finishes loading—no background polling.
-- **Automatic Light / Dark Theme**: Follows the system `prefers-color-scheme` by default (including adaptive toolbar icons via `theme_icons`), with optional manual Light / Dark override in Settings.
-- **Audio Indicator & One-Click Mute**: Audible tabs show a Firefox-style speaker badge with animated sound waves and a subtle blue breathing glow in the bottom-right corner; click to mute or unmute without closing the popup.
-- **Hover Tooltip**: Hovering over a tab card displays its full title and URL in a native-style tooltip.
-- **Drag-to-Reorder & Context Menu**:
-  - Drag any tab card to reorder it smoothly and sync the real tab bar order in Firefox (with edge auto-scroll and `Esc` to cancel).
-  - Pinned tabs are grouped at the top and separated by a dashed divider; drag tabs across the divider to pin or unpin them.
-  - Right-click any card for a native-order menu: New Tab to Right, Reload Tab, Mute/Unmute Tab, Pin/Unpin Tab, Unload Tab, Duplicate Tab (stays in overview), and Close Tab.
-- **New Tab Access**: Quick `+` button in the toolbar, a New Tab card at the end of the grid, and the `N` keyboard shortcut.
-- **Browser-Matched Styling**: Concentric rounded corners aligned with Firefox Proton (`8px` controls, `10px` cards, `999px` badges).
-- **Customizable Grid Columns**: Choose **3, 4, or 5 columns** in Settings (default: 4 columns).
-- **Localization**: Built-in English (`en`, default) and Simplified Chinese (`zh_CN`), switching automatically with your Firefox UI language.
-- **Customizable Keyboard Shortcut**: View all shortcuts inside Settings, with a direct link to `about:addons` to customize the global shortcut.
+- **Pure Toolbar Popup**: Opens instantly via the toolbar icon or keyboard shortcut (`Alt+G` by default) without occupying a tab.
+- **Fresh, Lightweight Previews**:
+  - Captures up-to-date thumbnails of visible tabs as soon as the popup opens and refreshes automatically when a visible tab finishes loading — no background polling.
+  - Keeps thumbnail cache strictly scoped to currently open non-private tabs; closed or navigated-away tabs are pruned automatically, and private tabs are never saved to disk.
+- **Theme-Adaptive Appearance**: Follows System / Light / Dark mode, and dynamically adapts both the toolbar icon and popup accent color to match your active Firefox theme (including Nova, Classic, and custom themes).
+- **Audio Controls**: Audible tabs display an animated Firefox-style speaker badge with a subtle theme-matched breathing glow; click to mute or unmute without closing the popup.
+- **Drag-to-Reorder & Pin Zones**: Drag cards smoothly to reorder tabs in Firefox (with edge auto-scroll and `Esc` to cancel). Pinned tabs are grouped above a dashed divider — drag across it to pin or unpin.
+- **Native-Order Context Menu & Hover Tooltip**: Right-click any card for New Tab to Right, Reload, Mute/Unmute, Pin/Unpin, Unload, Duplicate, and Close; hover to preview the full title and URL.
+- **Instant Search & Customizable Grid**: Filter open tabs in real time, switch between **3, 4, or 5 columns** in Settings, and open new tabs via `+`, the end-of-grid card, or `N`.
+- **Localized & Native Feel**: Built-in English (`en`) and Simplified Chinese (`zh_CN`) matching your Firefox UI language, styled with concentric rounded corners aligned with Firefox.
 
-## Installation & Development
+## Installation
 
-### 1. Install from Firefox Add-ons
-Install directly from Mozilla Add-ons (AMO):
-- https://addons.mozilla.org/firefox/addon/show-tab-overview/
+<a href="https://addons.mozilla.org/firefox/addon/show-tab-overview/">
+  <img src="icons/get-the-addon.svg" width="172" height="60" alt="Get the Add-on for Firefox">
+</a>
 
-### 2. Load Temporarily for Development
-1. Open `about:debugging#/runtime/this-firefox` in Firefox.
-2. Click **Load Temporary Add-on…**.
-3. Select `manifest.json` in this directory (or `dist/show-tab-overview-1.0.1.xpi`).
-4. Click the toolbar icon or use your customizable keyboard shortcut to open the overview.
-
-### 3. Package as `.xpi`
-Run in the project directory:
-```powershell
-powershell -ExecutionPolicy Bypass -File .\build.ps1
-```
-The packaged add-on is output to `dist/show-tab-overview-1.0.1.xpi`.
-
-> **Note**: Installing an `.xpi` permanently in release Firefox requires a Mozilla-signed package from AMO. In Firefox Developer Edition or Nightly, you can also install an unsigned `.xpi` directly after setting `xpinstall.signatures.required` to `false`.
+Requires Firefox 142.0 or later.
 
 ## Keyboard Shortcuts & Controls
 
 | Shortcut / Action | Description |
 | --- | --- |
-| Custom keyboard shortcut | Open Tab Overview popup |
+| `Alt+G` *(customizable in `about:addons`)* | Open Tab Overview popup |
 | `↑` `↓` `←` `→` | Navigate between tabs |
 | `Enter` / `Space` | Switch to the selected tab |
 | `M` | Mute / unmute the selected tab |
@@ -68,3 +55,7 @@ The packaged add-on is output to `dist/show-tab-overview-1.0.1.xpi`.
 | `Esc` | Clear search query or close popup |
 | Middle-click a card | Close that tab |
 | Right-click a card | Open tab context menu |
+
+## License
+
+Released under the [MIT License](LICENSE).

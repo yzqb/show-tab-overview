@@ -346,6 +346,11 @@
     return best;
   }
 
+  function isSystemAccentKeyword(cssColor) {
+    const lower = cssColor.toLowerCase();
+    return lower === 'accentcolor' || lower === 'accentcolortext';
+  }
+
   function extractAccentSourceFromTheme(theme) {
     const c = theme && theme.colors;
     if (c) {
@@ -362,6 +367,9 @@
       for (const raw of candidates) {
         const cssColor = normalizeThemeColor(raw);
         if (!cssColor) continue;
+        if (isSystemAccentKeyword(cssColor)) {
+          return { mode: 'nova-default' };
+        }
         const rgb = parseCssColorRgb(cssColor);
         if (!rgb) continue;
         const [, sat] = rgbToHsl(rgb[0], rgb[1], rgb[2]);
@@ -369,7 +377,7 @@
           return { mode: 'rgb', rgb };
         }
       }
-      return null;
+      return { mode: 'nova-default' };
     }
     if (isNovaLockedVersion) {
       return { mode: 'nova-default' };
