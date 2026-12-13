@@ -12,13 +12,14 @@
 
 ## 界面预览
 
-| 浅色模式与悬停提示 | 深色模式与右键菜单 |
-| :---: | :---: |
-| ![浅色模式与悬停提示](amo-screenshots/01-light-overview.png) | ![深色模式与右键菜单](amo-screenshots/02-dark-context-menu.png) |
-
-| 实时搜索过滤 | 设置与快捷键一览 |
-| :---: | :---: |
-| ![实时搜索过滤](amo-screenshots/04-search.png) | ![设置与快捷键一览](amo-screenshots/03-settings.png) |
+<p align="center">
+  <img src="amo-screenshots/01-light-overview.png" width="48.5%" alt="浅色模式与悬停提示">
+  <img src="amo-screenshots/02-dark-context-menu.png" width="48.5%" alt="深色模式与右键菜单">
+</p>
+<p align="center">
+  <img src="amo-screenshots/04-search.png" width="48.5%" alt="实时搜索过滤">
+  <img src="amo-screenshots/03-settings.png" width="48.5%" alt="设置与快捷键一览">
+</p>
 
 ## 核心特性
 
@@ -38,8 +39,6 @@
 <a href="https://addons.mozilla.org/firefox/addon/show-tab-overview/">
   <img src="icons/get-the-addon.svg" width="172" height="60" alt="Get the Add-on for Firefox">
 </a>
-
-需要 Firefox 142.0 及以上版本。
 
 ## 键盘快捷键与操作
 

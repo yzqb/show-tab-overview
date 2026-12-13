@@ -12,13 +12,14 @@ English | [简体中文](README.zh-CN.md)
 
 ## Screenshots
 
-| Light Theme & Hover Tooltip | Dark Theme & Context Menu |
-| :---: | :---: |
-| ![Light Theme & Hover Tooltip](amo-screenshots/01-light-overview.png) | ![Dark Theme & Context Menu](amo-screenshots/02-dark-context-menu.png) |
-
-| Instant Search | Settings & Shortcuts |
-| :---: | :---: |
-| ![Instant Search](amo-screenshots/04-search.png) | ![Settings & Shortcuts](amo-screenshots/03-settings.png) |
+<p align="center">
+  <img src="amo-screenshots/01-light-overview.png" width="48.5%" alt="Light Theme & Hover Tooltip">
+  <img src="amo-screenshots/02-dark-context-menu.png" width="48.5%" alt="Dark Theme & Context Menu">
+</p>
+<p align="center">
+  <img src="amo-screenshots/04-search.png" width="48.5%" alt="Instant Search">
+  <img src="amo-screenshots/03-settings.png" width="48.5%" alt="Settings & Shortcuts">
+</p>
 
 ## Features
 
@@ -38,8 +39,6 @@ English | [简体中文](README.zh-CN.md)
 <a href="https://addons.mozilla.org/firefox/addon/show-tab-overview/">
   <img src="icons/get-the-addon.svg" width="172" height="60" alt="Get the Add-on for Firefox">
 </a>
-
-Requires Firefox 142.0 or later.
 
 ## Keyboard Shortcuts & Controls
 
