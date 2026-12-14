@@ -549,6 +549,20 @@ html[data-cols="5"] .fav-fallback {
   height: 12px;
 }
 
+.fav-fallback.about-fav {
+  color: var(--t2);
+}
+
+.fav-fallback.about-fav svg {
+  width: 13px;
+  height: 13px;
+}
+
+html[data-cols="5"] .fav-fallback.about-fav svg {
+  width: 11px;
+  height: 11px;
+}
+
 .pin-icon {
   width: 12px;
   height: 12px;
@@ -738,6 +752,71 @@ html[data-cols="5"] .btn-audio svg {
   justify-content: center;
   gap: 6px;
   padding: 8px;
+}
+
+.placeholder.about-placeholder {
+  gap: 8px;
+  background: radial-gradient(circle at 50% 40%, var(--accent-soft) 0%, transparent 74%);
+}
+
+.placeholder-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease;
+}
+
+.placeholder-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.card:hover .placeholder-icon {
+  transform: scale(1.06);
+  border-color: var(--accent-ring);
+}
+
+html[data-cols="4"] .placeholder.about-placeholder {
+  gap: 7px;
+}
+
+html[data-cols="4"] .placeholder-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+}
+
+html[data-cols="4"] .placeholder-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+html[data-cols="5"] .placeholder.about-placeholder {
+  gap: 5px;
+}
+
+html[data-cols="5"] .placeholder-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+
+html[data-cols="5"] .placeholder-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.placeholder.about-placeholder .placeholder-label {
+  color: var(--t2);
+  font-weight: 500;
+  letter-spacing: 0.01em;
 }
 
 .placeholder img {

@@ -24,6 +24,7 @@ $includeFiles = @(
   'background.js',
   'popup.html',
   'popup.css',
+  'firefox-icons.js',
   'popup.js',
   'icons/icon.svg',
   'icons/toolbar-dark.svg',

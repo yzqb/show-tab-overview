@@ -15,6 +15,7 @@ const urlCache = new Map(); // url -> dataUrl (open non-incognito tabs only)
 
 const dirtyUrls = new Set(); // URLs pending incremental write to storage.local
 const deletedUrls = new Set(); // URLs pending incremental removal from storage.local
+const redactedInternalKeys = new Set(); // Internal pages whose capture is locked to ~300px blur by Firefox
 const pendingTimers = new Map(); // tabId -> timeoutId
 let flushTimer = null;
 let pruneTimer = null;
@@ -25,10 +26,25 @@ browser.storage.local
   .then((all) => {
     if (!all || typeof all !== 'object') return;
 
+    const staleInternalKeys = [];
+    const needsInternalCleanup = !all.aboutThumbCleanupV1;
+
     for (const [key, val] of Object.entries(all)) {
       if (key.startsWith(THUMB_PREFIX) && typeof val === 'string' && val.startsWith('data:image/')) {
-        urlCache.set(key.slice(THUMB_PREFIX.length), val);
+        const url = key.slice(THUMB_PREFIX.length);
+        if (needsInternalCleanup && isInProcessInternalUrl(url)) {
+          staleInternalKeys.push(key);
+          continue;
+        }
+        urlCache.set(url, val);
       }
+    }
+
+    if (needsInternalCleanup) {
+      if (staleInternalKeys.length > 0) {
+        browser.storage.local.remove(staleInternalKeys).catch(() => {});
+      }
+      browser.storage.local.set({ aboutThumbCleanupV1: true }).catch(() => {});
     }
 
     // One-time cleanup of legacy bulk key
@@ -47,16 +63,161 @@ browser.storage.local
   })
   .catch(() => {});
 
+const NON_PERSISTABLE_ABOUT_PREFIXES = [
+  'about:blank',
+  'about:privatebrowsing',
+  'about:logins',
+  'about:certificate',
+];
+
 function canCaptureUrl(url) {
   if (!url) return false;
-  return (
-    !url.startsWith('about:') &&
-    !url.startsWith('moz-extension:') &&
-    !url.startsWith('chrome:') &&
-    !url.startsWith('resource:') &&
-    !url.startsWith('view-source:') &&
-    !url.startsWith('javascript:')
+  return !url.startsWith('javascript:');
+}
+
+function canPersistUrl(url) {
+  if (!canCaptureUrl(url)) return false;
+  const lower = url.toLowerCase();
+  return !NON_PERSISTABLE_ABOUT_PREFIXES.some(
+    (prefix) => lower === prefix || lower.startsWith(prefix + '?') || lower.startsWith(prefix + '#')
   );
+}
+
+function isSameCacheOrigin(urlA, urlB) {
+  if (!urlA || !urlB) return false;
+  if (urlA === urlB) return true;
+  try {
+    const a = new URL(urlA);
+    const b = new URL(urlB);
+    if (a.protocol !== b.protocol) return false;
+    if (a.protocol === 'about:') {
+      return a.pathname === b.pathname;
+    }
+    return a.origin !== 'null' && a.origin === b.origin;
+  } catch (_) {
+    return false;
+  }
+}
+
+function isInProcessInternalUrl(url) {
+  if (!url) return false;
+  const lower = url.toLowerCase();
+  if (lower.startsWith('chrome:') || lower.startsWith('resource:')) return true;
+  if (!lower.startsWith('about:')) return false;
+  // about:newtab and about:home run in the remote privilegedabout process and scale cleanly
+  return !(
+    lower === 'about:newtab' ||
+    lower.startsWith('about:newtab?') ||
+    lower.startsWith('about:newtab#') ||
+    lower === 'about:home' ||
+    lower.startsWith('about:home?') ||
+    lower.startsWith('about:home#')
+  );
+}
+
+function getInternalPageKey(url) {
+  if (!url) return '';
+  const lower = url.toLowerCase();
+  if (lower.startsWith('about:')) {
+    const match = lower.match(/^about:[a-z0-9-]+/);
+    return match ? match[0] : 'about:';
+  }
+  if (lower.startsWith('chrome:') || lower.startsWith('resource:')) {
+    return lower.split(/[?#]/)[0];
+  }
+  return '';
+}
+
+function isRedactedCapture(img, tab, scale = 1) {
+  const w = img.naturalWidth;
+  const h = img.naturalHeight;
+  if (!w || !h || w < 120 || h < 80) return true;
+  if (tab && tab.width > 0) {
+    const expectedW = tab.width * scale;
+    // Firefox locks parent-process privileged about: captures to ~300px wide blurred bitmaps
+    if (w <= 320 && expectedW >= 420 && w < expectedW * 0.65) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function loadImageFromDataUrl(dataUrl) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('Failed to decode captured image'));
+    img.src = dataUrl;
+  });
+}
+
+function downscaleImageToJpeg(img, maxWidth, quality = 0.76) {
+  const srcW = img.naturalWidth;
+  const srcH = img.naturalHeight;
+  if (!srcW || !srcH) return null;
+  const ratio = srcW > maxWidth ? maxWidth / srcW : 1;
+  const dstW = Math.max(1, Math.round(srcW * ratio));
+  const dstH = Math.max(1, Math.round(srcH * ratio));
+  const canvas = document.createElement('canvas');
+  canvas.width = dstW;
+  canvas.height = dstH;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, 0, 0, dstW, dstH);
+  return canvas.toDataURL('image/jpeg', quality);
+}
+
+async function captureInProcessTab(tab, options) {
+  const pageKey = getInternalPageKey(tab.url);
+  if (pageKey && redactedInternalKeys.has(pageKey)) {
+    return null;
+  }
+
+  const quality = (options && options.quality ? options.quality : 74) / 100;
+  const targetScale = options && options.scale ? options.scale : 0.4;
+  const maxWidth = Math.max(360, Math.round(640 * (targetScale / 0.45)));
+
+  try {
+    const rawUrl = await browser.tabs.captureTab(tab.id, { format: 'jpeg', quality: 86, scale: 1 });
+    if (!rawUrl || !rawUrl.startsWith('data:image/')) return null;
+    const img = await loadImageFromDataUrl(rawUrl);
+
+    let redacted = isRedactedCapture(img, tab, 1);
+    if (!redacted && tab && tab.width > 0 && tab.width < 420 && img.naturalWidth <= 320) {
+      // Narrow window tiebreaker: real pages double at scale: 2, redacted pages stay locked at ~300px
+      const raw2 = await browser.tabs.captureTab(tab.id, { format: 'jpeg', quality: 86, scale: 2 });
+      if (raw2 && raw2.startsWith('data:image/')) {
+        const img2 = await loadImageFromDataUrl(raw2);
+        redacted = img2.naturalWidth <= 320 || img2.naturalWidth < tab.width * 1.4;
+      }
+    }
+
+    if (redacted) {
+      if (pageKey) redactedInternalKeys.add(pageKey);
+      return null;
+    }
+
+    return downscaleImageToJpeg(img, maxWidth, quality) || rawUrl;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function captureTabImage(tab, options) {
+  if (isInProcessInternalUrl(tab.url)) {
+    return captureInProcessTab(tab, options);
+  }
+  try {
+    return await browser.tabs.captureTab(tab.id, options);
+  } catch (err) {
+    if (tab.active && typeof browser.tabs.captureVisibleTab === 'function') {
+      return await browser.tabs.captureVisibleTab(tab.windowId, options);
+    }
+    throw err;
+  }
 }
 
 function scheduleFlush(delayMs = 1200) {
@@ -102,7 +263,7 @@ function schedulePrune(delayMs = 400) {
 
       for (const tab of tabs) {
         aliveIds.add(tab.id);
-        if (!tab.incognito && tab.url && canCaptureUrl(tab.url)) {
+        if (!tab.incognito && tab.url && canPersistUrl(tab.url)) {
           aliveUrls.add(tab.url);
         }
       }
@@ -133,7 +294,7 @@ function updateCache(tabId, url, dataUrl, incognito = false) {
   if (typeof tabId === 'number') {
     tabCache.set(tabId, { dataUrl, url: url || '', ts: Date.now() });
   }
-  if (!incognito && url && canCaptureUrl(url)) {
+  if (!incognito && url && canPersistUrl(url)) {
     const prev = urlCache.get(url);
     if (prev !== dataUrl) {
       urlCache.set(url, dataUrl);
@@ -153,7 +314,7 @@ function scheduleBgCapture(tabId, delayMs = 450) {
     try {
       const tab = await browser.tabs.get(tabId);
       if (!tab || tab.discarded || !canCaptureUrl(tab.url)) return;
-      const dataUrl = await browser.tabs.captureTab(tabId, {
+      const dataUrl = await captureTabImage(tab, {
         format: 'jpeg',
         quality: 74,
         scale: 0.4,
@@ -170,6 +331,9 @@ function scheduleBgCapture(tabId, delayMs = 450) {
 browser.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   if (changeInfo.url) {
     schedulePrune(600);
+    if (tab && tab.status === 'complete' && canCaptureUrl(tab.url)) {
+      scheduleBgCapture(tabId, 450);
+    }
   }
   if (changeInfo.status === 'complete' && tab && canCaptureUrl(tab.url)) {
     scheduleBgCapture(tabId, 450);
@@ -202,13 +366,28 @@ browser.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       const list = Array.isArray(msg.tabs) ? msg.tabs : [];
       for (const item of list) {
         const entry = tabCache.get(item.id);
-        if (entry && entry.dataUrl) {
+        if (entry && entry.dataUrl && (!item.url || !entry.url || isSameCacheOrigin(entry.url, item.url))) {
           byTabId[item.id] = entry.dataUrl;
         } else if (item.url && urlCache.has(item.url)) {
           byTabId[item.id] = urlCache.get(item.url);
         }
       }
-      sendResponse({ byTabId });
+      sendResponse({ byTabId, redactedKeys: [...redactedInternalKeys] });
+      return true;
+    }
+
+    case 'CACHE_MARK_REDACTED': {
+      if (typeof msg.key === 'string' && msg.key) {
+        redactedInternalKeys.add(msg.key);
+      }
+      if (typeof msg.tabId === 'number') tabCache.delete(msg.tabId);
+      if (typeof msg.url === 'string' && urlCache.has(msg.url)) {
+        urlCache.delete(msg.url);
+        dirtyUrls.delete(msg.url);
+        deletedUrls.add(msg.url);
+        scheduleFlush(200);
+      }
+      sendResponse({ ok: true });
       return true;
     }
 
@@ -220,6 +399,12 @@ browser.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
 
     case 'CACHE_DELETE': {
       if (typeof msg.tabId === 'number') tabCache.delete(msg.tabId);
+      if (msg.dropUrl && typeof msg.url === 'string' && urlCache.has(msg.url)) {
+        urlCache.delete(msg.url);
+        dirtyUrls.delete(msg.url);
+        deletedUrls.add(msg.url);
+        scheduleFlush(200);
+      }
       schedulePrune(200);
       sendResponse({ ok: true });
       return true;

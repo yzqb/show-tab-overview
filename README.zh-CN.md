@@ -57,4 +57,4 @@
 
 ## 开源协议
 
-基于 [MIT License](LICENSE) 开源。
+基于 [MIT License](LICENSE) 开源。`firefox-icons.js` 中的 Firefox 原生图标路径取自 Mozilla Firefox 源码，遵循 [MPL-2.0 协议](https://www.mozilla.org/en-US/MPL/2.0/)。

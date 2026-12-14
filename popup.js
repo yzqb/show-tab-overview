@@ -40,6 +40,7 @@
 
   // Preview cache (tabId -> dataUrl for current window)
   const tabCache = new Map();
+  const redactedInternalKeys = new Set();
 
   // On-open & on-load capture scheduling (no background polling)
   const visibleTabIds = new Set();
@@ -104,6 +105,82 @@
       svgEl('circle', { cx: 3.4, cy: 3.7, r: 0.55, fill: 'currentColor' }),
       svgEl('circle', { cx: 5.3, cy: 3.7, r: 0.55, fill: 'currentColor' }),
     ]);
+  }
+
+  function getAboutIconName(pageKey) {
+    switch (pageKey) {
+      case 'about:preferences':
+      case 'about:settings':
+      case 'about:config':
+        return 'settings';
+      case 'about:addons':
+        return 'extension';
+      case 'about:debugging':
+      case 'about:devtools':
+      case 'about:devtools-toolbox':
+        return 'developer';
+      case 'about:downloads':
+        return 'downloads';
+      case 'about:logins':
+      case 'about:loginsimportreport':
+      case 'about:passwords':
+        return 'login';
+      case 'about:protections':
+        return 'dashboard';
+      case 'about:certificate':
+        return 'security';
+      case 'about:support':
+      case 'about:troubleshooting':
+        return 'help';
+      case 'about:profiles':
+        return 'avatar';
+      case 'about:processes':
+      case 'about:performance':
+      case 'about:memory':
+      case 'about:networking':
+      case 'about:telemetry':
+        return 'performance';
+      case 'about:reader':
+        return 'reader';
+      case 'about:privatebrowsing':
+        return 'privateBrowsing';
+      case 'about:firefoxview':
+        return 'firefoxView';
+      case 'about:newtab':
+      case 'about:home':
+      case 'about:welcome':
+        return 'firefox';
+      default:
+        return 'defaultFavicon';
+    }
+  }
+
+  function makeAboutSvg(url) {
+    const icons = window.FIREFOX_NATIVE_ICONS;
+    const pageKey = getInternalPageKey(url);
+    const iconName = getAboutIconName(pageKey);
+    const def = icons && (icons[iconName] || icons.defaultFavicon);
+    if (!def) return makeGlobeSvg();
+
+    const paths = def.both || (isNovaLockedVersion ? def.nova : def.proton) || def.nova || def.proton || [];
+    const children = paths.map((p) => {
+      const attrs = { d: p.d };
+      if (p.fillRule) {
+        attrs['fill-rule'] = p.fillRule;
+        attrs['clip-rule'] = p.fillRule;
+      }
+      return svgEl('path', attrs);
+    });
+
+    return svgEl(
+      'svg',
+      {
+        viewBox: def.viewBox || '0 0 16 16',
+        fill: 'currentColor',
+        'aria-hidden': 'true',
+      },
+      children
+    );
   }
 
   function makePinSvg() {
@@ -438,8 +515,7 @@
     applyAccentToUI();
   }
 
-  async function syncThemeAccent() {
-    if (!browser.theme || typeof browser.theme.getCurrent !== 'function') return;
+  async function detectBrowserVersion() {
     try {
       if (browser.runtime && typeof browser.runtime.getBrowserInfo === 'function') {
         const info = await browser.runtime.getBrowserInfo();
@@ -447,6 +523,10 @@
         isNovaLockedVersion = Number.isFinite(major) && major >= 162;
       }
     } catch (_) {}
+  }
+
+  async function syncThemeAccent() {
+    if (!browser.theme || typeof browser.theme.getCurrent !== 'function') return;
     try {
       const theme = currentWindowId !== null
         ? await browser.theme.getCurrent(currentWindowId)
@@ -548,14 +628,145 @@
   // ── Utilities ──────────────────────────────────────────────────────────────
   function canCapture(tab) {
     if (!tab || !tab.url || tab.discarded) return false;
-    return (
-      !tab.url.startsWith('about:') &&
-      !tab.url.startsWith('moz-extension:') &&
-      !tab.url.startsWith('chrome:') &&
-      !tab.url.startsWith('resource:') &&
-      !tab.url.startsWith('view-source:') &&
-      !tab.url.startsWith('javascript:')
+    return !tab.url.startsWith('javascript:');
+  }
+
+  function isInProcessInternalUrl(url) {
+    if (!url) return false;
+    const lower = url.toLowerCase();
+    if (lower.startsWith('chrome:') || lower.startsWith('resource:')) return true;
+    if (!lower.startsWith('about:')) return false;
+    // about:newtab and about:home run in the remote privilegedabout process and scale cleanly
+    return !(
+      lower === 'about:newtab' ||
+      lower.startsWith('about:newtab?') ||
+      lower.startsWith('about:newtab#') ||
+      lower === 'about:home' ||
+      lower.startsWith('about:home?') ||
+      lower.startsWith('about:home#')
     );
+  }
+
+  function getInternalPageKey(url) {
+    if (!url) return '';
+    const lower = url.toLowerCase();
+    if (lower.startsWith('about:')) {
+      const match = lower.match(/^about:[a-z0-9-]+/);
+      return match ? match[0] : 'about:';
+    }
+    if (lower.startsWith('chrome:') || lower.startsWith('resource:')) {
+      return lower.split(/[?#]/)[0];
+    }
+    return '';
+  }
+
+  function isRedactedCapture(img, tab, scale = 1) {
+    const w = img.naturalWidth;
+    const h = img.naturalHeight;
+    if (!w || !h || w < 120 || h < 80) return true;
+    if (tab && tab.width > 0) {
+      const expectedW = tab.width * scale;
+      // Firefox locks parent-process privileged about: captures to ~300px wide blurred bitmaps
+      if (w <= 320 && expectedW >= 420 && w < expectedW * 0.65) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function loadImageFromDataUrl(dataUrl) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('Failed to decode captured image'));
+      img.src = dataUrl;
+    });
+  }
+
+  function downscaleImageToJpeg(img, maxWidth, quality = 0.78) {
+    const srcW = img.naturalWidth;
+    const srcH = img.naturalHeight;
+    if (!srcW || !srcH) return null;
+    const ratio = srcW > maxWidth ? maxWidth / srcW : 1;
+    const dstW = Math.max(1, Math.round(srcW * ratio));
+    const dstH = Math.max(1, Math.round(srcH * ratio));
+    const canvas = document.createElement('canvas');
+    canvas.width = dstW;
+    canvas.height = dstH;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, dstW, dstH);
+    return canvas.toDataURL('image/jpeg', quality);
+  }
+
+  async function captureInProcessTab(tab, options) {
+    const pageKey = getInternalPageKey(tab.url);
+    if (pageKey && redactedInternalKeys.has(pageKey)) {
+      return null;
+    }
+
+    const quality = (options && options.quality ? options.quality : 76) / 100;
+    const targetScale = options && options.scale ? options.scale : 0.4;
+    const maxWidth = Math.max(360, Math.round(640 * (targetScale / 0.45)));
+
+    try {
+      const rawUrl = await browser.tabs.captureTab(tab.id, { format: 'jpeg', quality: 86, scale: 1 });
+      if (!rawUrl || !rawUrl.startsWith('data:image/')) return null;
+      const img = await loadImageFromDataUrl(rawUrl);
+
+      let redacted = isRedactedCapture(img, tab, 1);
+      if (!redacted && tab && tab.width > 0 && tab.width < 420 && img.naturalWidth <= 320) {
+        const raw2 = await browser.tabs.captureTab(tab.id, { format: 'jpeg', quality: 86, scale: 2 });
+        if (raw2 && raw2.startsWith('data:image/')) {
+          const img2 = await loadImageFromDataUrl(raw2);
+          redacted = img2.naturalWidth <= 320 || img2.naturalWidth < tab.width * 1.4;
+        }
+      }
+
+      if (redacted) {
+        if (pageKey) {
+          redactedInternalKeys.add(pageKey);
+          browser.runtime
+            .sendMessage({ type: 'CACHE_MARK_REDACTED', key: pageKey, tabId: tab.id, url: tab.url || '' })
+            .catch(() => {});
+        }
+        return null;
+      }
+
+      return downscaleImageToJpeg(img, maxWidth, quality) || rawUrl;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function captureTabImage(tab, options) {
+    if (isInProcessInternalUrl(tab.url)) {
+      return captureInProcessTab(tab, options);
+    }
+    try {
+      return await browser.tabs.captureTab(tab.id, options);
+    } catch (err) {
+      if (tab.active && typeof browser.tabs.captureVisibleTab === 'function') {
+        return await browser.tabs.captureVisibleTab(tab.windowId, options);
+      }
+      throw err;
+    }
+  }
+
+  function showFallbackPlaceholder(tabId, tab, force = false) {
+    const card = gridEl.querySelector(`.card[data-tab-id="${tabId}"]`);
+    if (!card) return;
+    const preview = card.querySelector('.preview');
+    if (!preview) return;
+    const hasThumb = Boolean(preview.querySelector('img.thumb'));
+    if (hasThumb && !force) return;
+    if (!hasThumb && preview.querySelector('.placeholder')) return;
+    const badge = preview.querySelector('.discarded-badge');
+    preview.replaceChildren(buildPlaceholder(tab));
+    if (badge) preview.appendChild(badge);
   }
 
   function isValidImageUrl(url) {
@@ -577,7 +788,7 @@
   function getPlaceholderLabel(tab) {
     if (!tab.url) return t('newTabPage');
     if (tab.url === 'about:newtab' || tab.url === 'about:home') return t('newTabPage');
-    if (tab.url.startsWith('about:')) return tab.url;
+    if (tab.url.startsWith('about:')) return getInternalPageKey(tab.url) || tab.url;
     if (tab.discarded) return t('discardedTabLabel');
     try {
       return new URL(tab.url).hostname || tab.title || '';
@@ -596,15 +807,20 @@
       img.decoding = 'async';
       img.draggable = false;
       img.addEventListener('error', () => {
-        img.replaceWith(makeFavFallback());
+        img.replaceWith(makeFavFallback(tab));
       });
       return img;
     }
-    return makeFavFallback();
+    return makeFavFallback(tab);
   }
 
-  function makeFavFallback() {
+  function makeFavFallback(tab) {
     const wrap = document.createElement('div');
+    if (tab && tab.url && tab.url.startsWith('about:')) {
+      wrap.className = 'fav-fallback about-fav';
+      wrap.appendChild(makeAboutSvg(tab.url));
+      return wrap;
+    }
     wrap.className = 'fav-fallback';
     wrap.appendChild(makeGlobeSvg());
     return wrap;
@@ -638,9 +854,15 @@
 
   function buildPlaceholder(tab) {
     const ph = document.createElement('div');
-    ph.className = 'placeholder';
+    const isAbout = Boolean(tab.url && tab.url.startsWith('about:'));
+    ph.className = isAbout ? 'placeholder about-placeholder' : 'placeholder';
 
-    if (isValidImageUrl(tab.favIconUrl)) {
+    if (isAbout) {
+      const badge = document.createElement('div');
+      badge.className = 'placeholder-icon';
+      badge.appendChild(makeAboutSvg(tab.url));
+      ph.appendChild(badge);
+    } else if (isValidImageUrl(tab.favIconUrl)) {
       const fi = document.createElement('img');
       fi.src = tab.favIconUrl;
       fi.alt = '';
@@ -710,7 +932,7 @@
       img.alt = '';
       img.draggable = false;
       preview.appendChild(img);
-    } else if (canCapture(tab)) {
+    } else if (canCapture(tab) && !isInProcessInternalUrl(tab.url)) {
       const shim = document.createElement('div');
       shim.className = 'shimmer';
       preview.appendChild(shim);
@@ -910,10 +1132,10 @@
     activeCaptures++;
 
     try {
-      const dataUrl = await browser.tabs.captureTab(tabId, getCaptureOptions());
+      const dataUrl = await captureTabImage(tab, getCaptureOptions());
       capturedThisOpen.add(tabId);
 
-      if (dataUrl) {
+      if (dataUrl && dataUrl.startsWith('data:image/')) {
         tabCache.set(tabId, dataUrl);
         applyThumbnail(tabId, dataUrl);
 
@@ -926,16 +1148,17 @@
             incognito: Boolean(tab.incognito),
           })
           .catch(() => {});
+      } else {
+        tabCache.delete(tabId);
+        browser.runtime
+          .sendMessage({ type: 'CACHE_DELETE', tabId, url: tab.url || '', dropUrl: true })
+          .catch(() => {});
+        showFallbackPlaceholder(tabId, tab, true);
       }
     } catch (_) {
+      capturedThisOpen.add(tabId);
       // Fallback to placeholder only if no image is shown yet
-      const card = gridEl.querySelector(`.card[data-tab-id="${tabId}"]`);
-      if (card && !card.querySelector('img.thumb')) {
-        const preview = card.querySelector('.preview');
-        if (preview) {
-          preview.replaceChildren(buildPlaceholder(tab));
-        }
-      }
+      showFallbackPlaceholder(tabId, tab);
     } finally {
       inFlightTabIds.delete(tabId);
       activeCaptures--;
@@ -1149,7 +1372,7 @@
       tooltipUrlEl.hidden = !updatedTab.url;
     }
 
-    if (changeInfo.favIconUrl !== undefined) {
+    if (changeInfo.favIconUrl !== undefined || changeInfo.url !== undefined) {
       const bar = card.querySelector('.card-bar');
       const oldFav = bar && bar.querySelector('.fav, .fav-fallback');
       if (oldFav) oldFav.replaceWith(makeFavNode(updatedTab));
@@ -1182,7 +1405,11 @@
       }
     }
 
-    if (changeInfo.status === 'complete' && canCapture(updatedTab) && visibleTabIds.has(tabId)) {
+    if (
+      (changeInfo.status === 'complete' || (changeInfo.url && updatedTab.status === 'complete')) &&
+      canCapture(updatedTab) &&
+      visibleTabIds.has(tabId)
+    ) {
       enqueueCapture(tabId, Boolean(updatedTab.active));
     }
   }
@@ -2107,7 +2334,7 @@
   applyInstantCachedSettings();
 
   async function init() {
-    await loadSettings();
+    await Promise.all([loadSettings(), detectBrowserVersion()]);
     syncGlobalShortcutDisplay();
 
     try {
@@ -2125,6 +2352,11 @@
       if (snapshot && snapshot.byTabId) {
         for (const [id, dataUrl] of Object.entries(snapshot.byTabId)) {
           tabCache.set(Number(id), dataUrl);
+        }
+      }
+      if (snapshot && Array.isArray(snapshot.redactedKeys)) {
+        for (const key of snapshot.redactedKeys) {
+          redactedInternalKeys.add(key);
         }
       }
 

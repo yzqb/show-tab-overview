@@ -57,4 +57,4 @@ English | [简体中文](README.zh-CN.md)
 
 ## License
 
-Released under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE). Native Firefox icon paths in `firefox-icons.js` are sourced from Mozilla Firefox under the [MPL-2.0 License](https://www.mozilla.org/en-US/MPL/2.0/).
