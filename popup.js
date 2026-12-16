@@ -98,13 +98,52 @@
     return el;
   }
 
-  function makeGlobeSvg() {
-    return svgEl('svg', { viewBox: '0 0 14 14', fill: 'none' }, [
-      svgEl('rect', { x: 1.2, y: 2.2, width: 11.6, height: 9.6, rx: 2, stroke: 'currentColor', 'stroke-width': 1.2 }),
-      svgEl('path', { d: 'M1.2 5.2h11.6', stroke: 'currentColor', 'stroke-width': 1.2 }),
-      svgEl('circle', { cx: 3.4, cy: 3.7, r: 0.55, fill: 'currentColor' }),
-      svgEl('circle', { cx: 5.3, cy: 3.7, r: 0.55, fill: 'currentColor' }),
-    ]);
+  function makeNativeIconSvg(iconName) {
+    const icons = window.FIREFOX_NATIVE_ICONS;
+    const def = icons && (icons[iconName] || icons.defaultFavicon);
+    if (!def) {
+      return svgEl('svg', { viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': 'true' }, [
+        svgEl('circle', { cx: 8, cy: 8, r: 6.5, stroke: 'currentColor', 'stroke-width': 1.4 }),
+      ]);
+    }
+
+    const paths = def.both || (isNovaLockedVersion ? def.nova : def.proton) || def.nova || def.proton || [];
+    const children = paths.map((p) => {
+      const attrs = { d: p.d };
+      if (p.fillRule) {
+        attrs['fill-rule'] = p.fillRule;
+        attrs['clip-rule'] = p.fillRule;
+      }
+      return svgEl('path', attrs);
+    });
+
+    return svgEl(
+      'svg',
+      {
+        viewBox: def.viewBox || '0 0 16 16',
+        fill: 'currentColor',
+        'aria-hidden': 'true',
+      },
+      children
+    );
+  }
+
+  function makeDefaultFaviconSvg() {
+    return makeNativeIconSvg('defaultFavicon');
+  }
+
+  function isTabLoading(tab) {
+    return Boolean(tab && tab.status === 'loading' && !tab.discarded);
+  }
+
+  function makeLoadingIndicator() {
+    const wrap = document.createElement('div');
+    wrap.className = 'fav-loading';
+    wrap.setAttribute('aria-hidden', 'true');
+    const dot = document.createElement('span');
+    dot.className = 'fav-loading-dot';
+    wrap.appendChild(dot);
+    return wrap;
   }
 
   function getAboutIconName(pageKey) {
@@ -156,31 +195,7 @@
   }
 
   function makeAboutSvg(url) {
-    const icons = window.FIREFOX_NATIVE_ICONS;
-    const pageKey = getInternalPageKey(url);
-    const iconName = getAboutIconName(pageKey);
-    const def = icons && (icons[iconName] || icons.defaultFavicon);
-    if (!def) return makeGlobeSvg();
-
-    const paths = def.both || (isNovaLockedVersion ? def.nova : def.proton) || def.nova || def.proton || [];
-    const children = paths.map((p) => {
-      const attrs = { d: p.d };
-      if (p.fillRule) {
-        attrs['fill-rule'] = p.fillRule;
-        attrs['clip-rule'] = p.fillRule;
-      }
-      return svgEl('path', attrs);
-    });
-
-    return svgEl(
-      'svg',
-      {
-        viewBox: def.viewBox || '0 0 16 16',
-        fill: 'currentColor',
-        'aria-hidden': 'true',
-      },
-      children
-    );
+    return makeNativeIconSvg(getAboutIconName(getInternalPageKey(url)));
   }
 
   function makePinSvg() {
@@ -799,6 +814,9 @@
 
   // ── Card Building & Incremental Updates ────────────────────────────────────
   function makeFavNode(tab) {
+    if (isTabLoading(tab)) {
+      return makeLoadingIndicator();
+    }
     if (isValidImageUrl(tab.favIconUrl)) {
       const img = document.createElement('img');
       img.className = 'fav';
@@ -807,7 +825,9 @@
       img.decoding = 'async';
       img.draggable = false;
       img.addEventListener('error', () => {
-        img.replaceWith(makeFavFallback(tab));
+        if (!img.isConnected) return;
+        const latest = allTabs.find((t) => t.id === tab.id) || tab;
+        img.replaceWith(isTabLoading(latest) ? makeLoadingIndicator() : makeFavFallback(latest));
       });
       return img;
     }
@@ -822,8 +842,26 @@
       return wrap;
     }
     wrap.className = 'fav-fallback';
-    wrap.appendChild(makeGlobeSvg());
+    wrap.appendChild(makeDefaultFaviconSvg());
     return wrap;
+  }
+
+  function syncCardFavicon(card, tab) {
+    const bar = card.querySelector('.card-bar');
+    const oldFav = bar && bar.querySelector('.fav, .fav-fallback, .fav-loading');
+    if (!oldFav) return;
+
+    if (isTabLoading(tab)) {
+      if (oldFav.classList.contains('fav-loading')) return;
+      oldFav.replaceWith(makeLoadingIndicator());
+      return;
+    }
+
+    if (oldFav.classList.contains('fav') && isValidImageUrl(tab.favIconUrl) && oldFav.src === tab.favIconUrl) {
+      return;
+    }
+
+    oldFav.replaceWith(makeFavNode(tab));
   }
 
   function updateAudioButton(btn, tab) {
@@ -857,6 +895,14 @@
     const isAbout = Boolean(tab.url && tab.url.startsWith('about:'));
     ph.className = isAbout ? 'placeholder about-placeholder' : 'placeholder';
 
+    const makePlaceholderGlobe = () => {
+      const iconWrap = document.createElement('div');
+      iconWrap.className = 'placeholder-fallback-icon';
+      iconWrap.setAttribute('aria-hidden', 'true');
+      iconWrap.appendChild(makeDefaultFaviconSvg());
+      return iconWrap;
+    };
+
     if (isAbout) {
       const badge = document.createElement('div');
       badge.className = 'placeholder-icon';
@@ -867,8 +913,10 @@
       fi.src = tab.favIconUrl;
       fi.alt = '';
       fi.draggable = false;
-      fi.addEventListener('error', () => fi.remove());
+      fi.addEventListener('error', () => fi.replaceWith(makePlaceholderGlobe()));
       ph.appendChild(fi);
+    } else {
+      ph.appendChild(makePlaceholderGlobe());
     }
 
     const label = document.createElement('span');
@@ -1372,10 +1420,13 @@
       tooltipUrlEl.hidden = !updatedTab.url;
     }
 
-    if (changeInfo.favIconUrl !== undefined || changeInfo.url !== undefined) {
-      const bar = card.querySelector('.card-bar');
-      const oldFav = bar && bar.querySelector('.fav, .fav-fallback');
-      if (oldFav) oldFav.replaceWith(makeFavNode(updatedTab));
+    if (
+      changeInfo.status !== undefined ||
+      changeInfo.favIconUrl !== undefined ||
+      changeInfo.url !== undefined ||
+      changeInfo.discarded !== undefined
+    ) {
+      syncCardFavicon(card, updatedTab);
     }
 
     if (changeInfo.audible !== undefined || changeInfo.mutedInfo !== undefined) {

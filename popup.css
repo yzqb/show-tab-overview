@@ -532,35 +532,71 @@ html[data-cols="5"] .card-bar {
   width: 14px;
   height: 14px;
   flex-shrink: 0;
-  color: var(--t3);
+  color: var(--t2);
+  opacity: 0.78;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-html[data-cols="5"] .fav,
-html[data-cols="5"] .fav-fallback {
-  width: 12px;
-  height: 12px;
+.fav-fallback.about-fav {
+  opacity: 1;
 }
 
 .fav-fallback svg {
-  width: 12px;
-  height: 12px;
-}
-
-.fav-fallback.about-fav {
-  color: var(--t2);
-}
-
-.fav-fallback.about-fav svg {
   width: 13px;
   height: 13px;
 }
 
-html[data-cols="5"] .fav-fallback.about-fav svg {
+.fav-loading {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  --throbber-travel: 4px;
+}
+
+.fav-loading-dot {
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 999px;
+  background: var(--accent);
+  will-change: transform;
+  animation: firefox-throbber 1.05s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+
+@keyframes firefox-throbber {
+  0%, 100% { transform: translateX(calc(-1 * var(--throbber-travel))) scale(1, 1); }
+  12%      { transform: translateX(calc(-1 * var(--throbber-travel))) scale(0.92, 1.06); }
+  25%      { transform: translateX(0) scale(1.65, 0.82); }
+  42%, 58% { transform: translateX(var(--throbber-travel)) scale(1, 1); }
+  62%      { transform: translateX(var(--throbber-travel)) scale(0.92, 1.06); }
+  75%      { transform: translateX(0) scale(1.65, 0.82); }
+  92%      { transform: translateX(calc(-1 * var(--throbber-travel))) scale(1, 1); }
+}
+
+html[data-cols="5"] .fav,
+html[data-cols="5"] .fav-fallback,
+html[data-cols="5"] .fav-loading {
+  width: 12px;
+  height: 12px;
+}
+
+html[data-cols="5"] .fav-fallback svg {
   width: 11px;
   height: 11px;
+}
+
+html[data-cols="5"] .fav-loading {
+  --throbber-travel: 3.2px;
+}
+
+html[data-cols="5"] .fav-loading-dot {
+  width: 4px;
+  height: 4px;
 }
 
 .pin-icon {
@@ -825,6 +861,21 @@ html[data-cols="5"] .placeholder-icon svg {
   border-radius: 6px;
   object-fit: contain;
   opacity: 0.78;
+}
+
+.placeholder-fallback-icon {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--t3);
+  opacity: 0.78;
+}
+
+.placeholder-fallback-icon svg {
+  width: 22px;
+  height: 22px;
 }
 
 .placeholder-label {
@@ -1323,10 +1374,16 @@ html[data-cols="5"] .discarded-badge {
 @media (prefers-reduced-motion: reduce) {
   .card,
   .shimmer,
+  .fav-loading-dot,
   .btn-audio.playing,
   .btn-audio.playing .wave-1,
   .btn-audio.playing .wave-2 {
     animation: none !important;
+  }
+
+  .fav-loading-dot {
+    transform: none !important;
+    opacity: 0.75;
   }
 
   .card,
