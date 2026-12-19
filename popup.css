@@ -877,6 +877,25 @@ html[data-cols="5"] .placeholder-icon svg {
   opacity: 0.78;
 }
 
+.placeholder .placeholder-icon img {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  object-fit: contain;
+  opacity: 1;
+}
+
+html[data-cols="4"] .placeholder .placeholder-icon img {
+  width: 18px;
+  height: 18px;
+}
+
+html[data-cols="5"] .placeholder .placeholder-icon img {
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+}
+
 .placeholder-fallback-icon {
   width: 24px;
   height: 24px;
