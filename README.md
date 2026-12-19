@@ -27,7 +27,7 @@ English | [简体中文](README.zh-CN.md)
 - **Fresh, Lightweight Previews**:
   - Captures up-to-date thumbnails of visible tabs as soon as the popup opens and refreshes automatically when a visible tab finishes loading — no background polling.
   - Keeps thumbnail cache strictly scoped to currently open non-private tabs; closed or navigated-away tabs are pruned automatically, and private tabs are never saved to disk.
-- **Theme-Adaptive Appearance**: Follows System / Light / Dark mode, and dynamically adapts both the toolbar icon and popup accent color to match your active Firefox theme (including Nova, Classic, and custom themes).
+- **Theme & Accent Customization**: Follows System / Light / Dark mode, adapts the toolbar icon to your active Firefox theme, and lets you choose between **Follow Theme**, **Nova Violet**, or **Proton Blue** for the popup accent color in Settings.
 - **Audio Controls**: Audible tabs display an animated Firefox-style speaker badge with a subtle theme-matched breathing glow; click to mute or unmute without closing the popup.
 - **Drag-to-Reorder & Pin Zones**: Drag cards smoothly to reorder tabs in Firefox (with edge auto-scroll and `Esc` to cancel). Pinned tabs are grouped above a dashed divider — drag across it to pin or unpin.
 - **Native-Order Context Menu & Hover Tooltip**: Right-click any card for New Tab to Right, Reload, Mute/Unmute, Pin/Unpin, Unload, Duplicate, and Close; hover to preview the full title and URL.

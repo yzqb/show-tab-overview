@@ -105,6 +105,18 @@
   "themeDark": {
     "message": "Dark"
   },
+  "accentLabel": {
+    "message": "Accent Color"
+  },
+  "accentTheme": {
+    "message": "Follow Theme"
+  },
+  "accentNova": {
+    "message": "Nova Violet"
+  },
+  "accentProton": {
+    "message": "Proton Blue"
+  },
   "gridColumnsLabel": {
     "message": "Grid Columns"
   },

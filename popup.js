@@ -3,6 +3,7 @@
 (function () {
   // ── DOM References ─────────────────────────────────────────────────────────
   const html = document.documentElement;
+  const headerEl = document.getElementById('header');
   const searchEl = document.getElementById('search');
   const btnSearchClear = document.getElementById('btn-search-clear');
   const countEl = document.getElementById('count');
@@ -15,6 +16,7 @@
   const settingsBack = document.getElementById('settings-back');
   const settingsColPills = document.getElementById('settings-col-pills');
   const settingsThemePills = document.getElementById('settings-theme-pills');
+  const settingsAccentPills = document.getElementById('settings-accent-pills');
   const linkShortcuts = document.getElementById('link-shortcuts');
   const shortcutOpenKey = document.getElementById('shortcut-open-key');
   const tooltipEl = document.getElementById('tab-tooltip');
@@ -26,10 +28,12 @@
   const DEFAULT_SETTINGS = {
     cols: 4,
     theme: 'auto',
+    accent: 'theme',
   };
 
   const VALID_COLS = [3, 4, 5];
   const VALID_THEMES = ['auto', 'light', 'dark'];
+  const VALID_ACCENTS = ['theme', 'nova', 'proton'];
   const MAX_CONCURRENT_CAPTURES = 3;
 
   let settings = { ...DEFAULT_SETTINGS };
@@ -327,11 +331,13 @@
   ];
   const NOVA_DEFAULT_ACCENT_LIGHT = [117, 66, 229]; // #7542e5 (Acorn Violet 60)
   const NOVA_DEFAULT_ACCENT_DARK = [184, 156, 245]; // #b89cf5 (Acorn Violet 35)
+  const NEUTRAL_ACCENT_LIGHT = [32, 32, 38]; // #202026 (monochrome charcoal)
+  const NEUTRAL_ACCENT_DARK = [228, 228, 236]; // #e4e4ec (monochrome silver-white)
   const darkSchemeMedia = typeof window.matchMedia === 'function'
     ? window.matchMedia('(prefers-color-scheme: dark)')
     : null;
 
-  let currentAccentSource = null; // null | { mode: 'nova-default' } | { mode: 'rgb', rgb: [r, g, b] }
+  let currentAccentSource = null; // null | { mode: 'nova-default' | 'neutral' } | { mode: 'rgb', rgb: [r, g, b] }
   let isNovaLockedVersion = false;
 
   function isPopupDark() {
@@ -456,11 +462,14 @@
         c.bookmark_text,
         c.frame,
       ];
+      let sawNeutralColor = false;
+      let sawSystemAccent = false;
       for (const raw of candidates) {
         const cssColor = normalizeThemeColor(raw);
         if (!cssColor) continue;
         if (isSystemAccentKeyword(cssColor)) {
-          return { mode: 'nova-default' };
+          sawSystemAccent = true;
+          continue;
         }
         const rgb = parseCssColorRgb(cssColor);
         if (!rgb) continue;
@@ -468,8 +477,14 @@
         if (sat >= 0.14) {
           return { mode: 'rgb', rgb };
         }
+        sawNeutralColor = true;
       }
-      return { mode: 'nova-default' };
+      if (sawNeutralColor) {
+        return { mode: 'neutral' };
+      }
+      if (sawSystemAccent) {
+        return isNovaLockedVersion ? { mode: 'nova-default' } : null;
+      }
     }
     if (isNovaLockedVersion) {
       return { mode: 'nova-default' };
@@ -483,25 +498,27 @@
     }
   }
 
-  function applyAccentToUI() {
-    if (!currentAccentSource) {
-      clearAccentOverrides();
-      return;
-    }
-    const dark = isPopupDark();
-    let baseRgb;
+  function resolveThemeAccentRgb(dark) {
+    if (!currentAccentSource) return null;
     if (currentAccentSource.mode === 'nova-default') {
-      baseRgb = dark ? NOVA_DEFAULT_ACCENT_DARK : NOVA_DEFAULT_ACCENT_LIGHT;
-    } else if (currentAccentSource.mode === 'rgb' && Array.isArray(currentAccentSource.rgb)) {
-      baseRgb = calibrateAccentRgb(currentAccentSource.rgb, dark);
-    } else {
-      clearAccentOverrides();
-      return;
+      return dark ? NOVA_DEFAULT_ACCENT_DARK : NOVA_DEFAULT_ACCENT_LIGHT;
     }
+    if (currentAccentSource.mode === 'neutral') {
+      return dark ? NEUTRAL_ACCENT_DARK : NEUTRAL_ACCENT_LIGHT;
+    }
+    if (currentAccentSource.mode === 'rgb' && Array.isArray(currentAccentSource.rgb)) {
+      return calibrateAccentRgb(currentAccentSource.rgb, dark);
+    }
+    return null;
+  }
 
+  function applyAccentRgb(baseRgb, dark) {
     const [r, g, b] = baseRgb;
     const [h, s, l] = rgbToHsl(r, g, b);
-    const [hr, hg, hb] = hslToRgb(h, s, dark ? Math.min(0.92, l + 0.08) : Math.max(0.18, l - 0.07));
+    const hoverL = dark
+      ? Math.min(l > 0.85 ? 0.97 : 0.92, l + 0.07)
+      : Math.max(l < 0.25 ? 0.04 : 0.18, l - 0.07);
+    const [hr, hg, hb] = hslToRgb(h, s, hoverL);
 
     html.style.setProperty('--accent', `rgb(${r}, ${g}, ${b})`);
     html.style.setProperty('--accent-hover', `rgb(${hr}, ${hg}, ${hb})`);
@@ -516,6 +533,32 @@
       '--audio-glow-b',
       `0 0 ${dark ? 22 : 18}px 1px rgba(${r}, ${g}, ${b}, ${dark ? 0.48 : 0.38}), 0 2px ${dark ? 8 : 6}px rgba(0, 0, 0, ${dark ? 0.36 : 0.12})`
     );
+  }
+
+  function applyAccentToUI() {
+    const dark = isPopupDark();
+    const themeRgb = resolveThemeAccentRgb(dark);
+    if (themeRgb) {
+      html.style.setProperty('--swatch-theme', `rgb(${themeRgb[0]}, ${themeRgb[1]}, ${themeRgb[2]})`);
+    } else {
+      html.style.removeProperty('--swatch-theme');
+    }
+
+    if (settings.accent === 'proton') {
+      clearAccentOverrides();
+      return;
+    }
+
+    if (settings.accent === 'nova') {
+      applyAccentRgb(dark ? NOVA_DEFAULT_ACCENT_DARK : NOVA_DEFAULT_ACCENT_LIGHT, dark);
+      return;
+    }
+
+    if (!themeRgb) {
+      clearAccentOverrides();
+      return;
+    }
+    applyAccentRgb(themeRgb, dark);
   }
 
   function applyThemeForPopup(theme) {
@@ -570,6 +613,7 @@
         const s = JSON.parse(raw);
         if (VALID_COLS.includes(Number(s.cols))) settings.cols = Number(s.cols);
         if (VALID_THEMES.includes(s.theme)) settings.theme = s.theme;
+        if (VALID_ACCENTS.includes(s.accent)) settings.accent = s.accent;
       }
     } catch (_) {}
     try {
@@ -587,6 +631,7 @@
         settings = {
           cols: VALID_COLS.includes(Number(s.cols)) ? Number(s.cols) : DEFAULT_SETTINGS.cols,
           theme: VALID_THEMES.includes(s.theme) ? s.theme : DEFAULT_SETTINGS.theme,
+          accent: VALID_ACCENTS.includes(s.accent) ? s.accent : DEFAULT_SETTINGS.accent,
         };
       }
     } catch (_) {
@@ -596,6 +641,7 @@
       localStorage.setItem('tabOverviewSettingsFast', JSON.stringify({
         cols: settings.cols,
         theme: settings.theme,
+        accent: settings.accent,
       }));
     } catch (_) {}
     applySettingsToUI();
@@ -606,6 +652,7 @@
       localStorage.setItem('tabOverviewSettingsFast', JSON.stringify({
         cols: settings.cols,
         theme: settings.theme,
+        accent: settings.accent,
       }));
     } catch (_) {}
     browser.storage.local.set({ tabOverviewSettings: settings }).catch(() => {});
@@ -618,11 +665,22 @@
 
     // Sync settings drawer controls
     settingsColPills.querySelectorAll('.pill-btn').forEach((btn) => {
-      btn.classList.toggle('active', Number(btn.dataset.cols) === settings.cols);
+      const active = Number(btn.dataset.cols) === settings.cols;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
     });
     settingsThemePills.querySelectorAll('.pill-btn').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.theme === settings.theme);
+      const active = btn.dataset.theme === settings.theme;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
     });
+    if (settingsAccentPills) {
+      settingsAccentPills.querySelectorAll('.pill-btn').forEach((btn) => {
+        const active = btn.dataset.accent === settings.accent;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+    }
 
     applyAccentToUI();
   }
@@ -1136,7 +1194,7 @@
             }
           } else {
             if (tooltipTabId === tabId) hideTabTooltip();
-    visibleTabIds.delete(tabId);
+            visibleTabIds.delete(tabId);
           }
         }
       },
@@ -1260,7 +1318,9 @@
   async function createNewTabAfter(tab) {
     try {
       const pinnedCount = allTabs.filter((t) => t.pinned).length;
-      const targetIndex = tab.pinned ? pinnedCount : tab.index + 1;
+      const currentIdx = allTabs.findIndex((t) => t.id === tab.id);
+      const baseIndex = currentIdx !== -1 ? currentIdx : tab.index;
+      const targetIndex = tab.pinned ? pinnedCount : baseIndex + 1;
       await browser.tabs.create({ index: targetIndex, active: true });
       window.close();
     } catch (_) {}
@@ -1375,6 +1435,7 @@
       browser.runtime.sendMessage({ type: 'CACHE_DELETE', tabId, url }).catch(() => {});
     }
 
+    const removedFilteredIdx = filteredTabs.findIndex((t) => t.id === tabId);
     allTabs = allTabs.filter((t) => t.id !== tabId);
     filteredTabs = filteredTabs.filter((t) => t.id !== tabId);
 
@@ -1389,8 +1450,11 @@
 
     if (filteredTabs.length === 0) {
       render([], { animate: false });
-    } else if (focusedIdx >= filteredTabs.length) {
-      setFocus(filteredTabs.length - 1);
+    } else if (focusedIdx >= 0 && removedFilteredIdx !== -1) {
+      const nextFocus = removedFilteredIdx < focusedIdx
+        ? focusedIdx - 1
+        : Math.min(focusedIdx, filteredTabs.length - 1);
+      setFocus(nextFocus);
     }
   }
 
@@ -1625,6 +1689,8 @@
     if (e.key === 'Escape') {
       e.preventDefault();
       if (searchEl.value) {
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = null;
         searchEl.value = '';
         applySearchFilter();
         return;
@@ -1636,6 +1702,11 @@
     if (e.ctrlKey || e.altKey || e.metaKey) return;
 
     const inSearch = document.activeElement === searchEl;
+    const onButton = Boolean(
+      document.activeElement &&
+      typeof document.activeElement.closest === 'function' &&
+      document.activeElement.closest('button')
+    );
     const k = e.key;
 
     if (k === 'ArrowLeft' && (!inSearch || searchEl.selectionStart === 0)) {
@@ -1664,6 +1735,7 @@
     }
 
     if (k === 'Enter') {
+      if (onButton) return;
       e.preventDefault();
       if (focusedIdx >= 0 && filteredTabs[focusedIdx]) {
         activateTab(filteredTabs[focusedIdx].id);
@@ -1711,14 +1783,14 @@
     }
 
     // Space activates focused tab
-    if (k === ' ' && focusedIdx >= 0 && filteredTabs[focusedIdx]) {
+    if (k === ' ' && !onButton && focusedIdx >= 0 && filteredTabs[focusedIdx]) {
       e.preventDefault();
       activateTab(filteredTabs[focusedIdx].id);
       return;
     }
 
     // Any other printable character focuses search box directly
-    if (k.length === 1) {
+    if (k.length === 1 && k !== ' ') {
       searchEl.focus();
     }
   });
@@ -2317,6 +2389,9 @@
     if (document.activeElement instanceof HTMLElement) {
       document.activeElement.blur();
     }
+    if (headerEl) headerEl.inert = true;
+    gridWrap.inert = true;
+    settingsEl.inert = false;
     settingsEl.classList.add('open');
     settingsEl.setAttribute('aria-hidden', 'false');
   }
@@ -2327,6 +2402,9 @@
     }
     settingsEl.classList.remove('open');
     settingsEl.setAttribute('aria-hidden', 'true');
+    settingsEl.inert = true;
+    if (headerEl) headerEl.inert = false;
+    gridWrap.inert = false;
   }
 
   btnSettings.addEventListener('click', openSettings);
@@ -2347,6 +2425,18 @@
     applySettingsToUI();
     saveSettings();
   });
+
+  if (settingsAccentPills) {
+    settingsAccentPills.addEventListener('click', (e) => {
+      const btn = e.target.closest('.pill-btn');
+      if (!btn) return;
+      const accent = btn.dataset.accent;
+      if (!VALID_ACCENTS.includes(accent) || settings.accent === accent) return;
+      settings.accent = accent;
+      applySettingsToUI();
+      saveSettings();
+    });
+  }
 
   async function syncGlobalShortcutDisplay() {
     if (!shortcutOpenKey || !browser.commands || typeof browser.commands.getAll !== 'function') return;

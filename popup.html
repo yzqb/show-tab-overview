@@ -81,7 +81,7 @@
     </main>
 
     <!-- Slide-over Settings Panel -->
-    <aside id="settings" aria-hidden="true">
+    <aside id="settings" aria-hidden="true" inert>
       <div id="settings-header">
         <button id="settings-back" type="button">
           <svg viewBox="0 0 16 16" fill="none">
@@ -101,6 +101,24 @@
             <button type="button" class="pill-btn" data-theme="auto" data-i18n="themeAuto">System</button>
             <button type="button" class="pill-btn" data-theme="light" data-i18n="themeLight">Light</button>
             <button type="button" class="pill-btn" data-theme="dark" data-i18n="themeDark">Dark</button>
+          </div>
+        </section>
+
+        <section class="sg">
+          <label data-i18n="accentLabel">Accent Color</label>
+          <div class="col-pills" id="settings-accent-pills">
+            <button type="button" class="pill-btn" data-accent="theme">
+              <span class="accent-swatch swatch-theme" aria-hidden="true"></span>
+              <span data-i18n="accentTheme">Follow Theme</span>
+            </button>
+            <button type="button" class="pill-btn" data-accent="nova">
+              <span class="accent-swatch swatch-nova" aria-hidden="true"></span>
+              <span data-i18n="accentNova">Nova Violet</span>
+            </button>
+            <button type="button" class="pill-btn" data-accent="proton">
+              <span class="accent-swatch swatch-proton" aria-hidden="true"></span>
+              <span data-i18n="accentProton">Proton Blue</span>
+            </button>
           </div>
         </section>
 

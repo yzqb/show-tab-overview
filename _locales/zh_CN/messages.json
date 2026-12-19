@@ -105,6 +105,18 @@
   "themeDark": {
     "message": "深色"
   },
+  "accentLabel": {
+    "message": "强调色"
+  },
+  "accentTheme": {
+    "message": "跟随主题"
+  },
+  "accentNova": {
+    "message": "Nova 紫"
+  },
+  "accentProton": {
+    "message": "Proton 蓝"
+  },
   "gridColumnsLabel": {
     "message": "网格列数"
   },

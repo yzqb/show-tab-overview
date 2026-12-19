@@ -26,6 +26,10 @@
   --accent-soft: rgba(0, 96, 223, 0.12);
   --accent-ring: rgba(0, 96, 223, 0.34);
 
+  --swatch-proton: #0060df;
+  --swatch-nova: #7542e5;
+  --swatch-ring: rgba(0, 0, 0, 0.14);
+
   --audio-bg: rgba(255, 255, 255, 0.94);
   --audio-fg: #15141a;
   --audio-border: rgba(21, 20, 26, 0.14);
@@ -84,6 +88,10 @@
     --accent-soft: rgba(10, 132, 255, 0.20);
     --accent-ring: rgba(10, 132, 255, 0.42);
 
+    --swatch-proton: #0a84ff;
+    --swatch-nova: #b89cf5;
+    --swatch-ring: rgba(255, 255, 255, 0.22);
+
     --audio-bg: rgba(43, 42, 51, 0.94);
     --audio-fg: #fbfbfe;
     --audio-border: rgba(255, 255, 255, 0.18);
@@ -127,6 +135,9 @@ html[data-theme="light"] {
   --accent-hover: #0250bb;
   --accent-soft: rgba(0, 96, 223, 0.12);
   --accent-ring: rgba(0, 96, 223, 0.34);
+  --swatch-proton: #0060df;
+  --swatch-nova: #7542e5;
+  --swatch-ring: rgba(0, 0, 0, 0.14);
   --audio-bg: rgba(255, 255, 255, 0.94);
   --audio-fg: #15141a;
   --audio-border: rgba(21, 20, 26, 0.14);
@@ -164,6 +175,9 @@ html[data-theme="dark"] {
   --accent-hover: #3399ff;
   --accent-soft: rgba(10, 132, 255, 0.20);
   --accent-ring: rgba(10, 132, 255, 0.42);
+  --swatch-proton: #0a84ff;
+  --swatch-nova: #b89cf5;
+  --swatch-ring: rgba(255, 255, 255, 0.22);
   --audio-bg: rgba(43, 42, 51, 0.94);
   --audio-fg: #fbfbfe;
   --audio-border: rgba(255, 255, 255, 0.18);
@@ -1092,6 +1106,10 @@ html[data-cols="5"] .discarded-badge {
 .pill-btn {
   flex: 1;
   height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   border-radius: var(--radius-control);
   border: 1px solid var(--border);
   background: var(--surface);
@@ -1101,6 +1119,26 @@ html[data-cols="5"] .discarded-badge {
   font-family: var(--font);
   cursor: pointer;
   transition: border-color 0.14s, background-color 0.14s, color 0.14s;
+}
+
+.accent-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px var(--swatch-ring);
+}
+
+.accent-swatch.swatch-theme {
+  background: var(--swatch-theme, var(--swatch-proton));
+}
+
+.accent-swatch.swatch-nova {
+  background: var(--swatch-nova);
+}
+
+.accent-swatch.swatch-proton {
+  background: var(--swatch-proton);
 }
 
 .pill-btn:hover {
